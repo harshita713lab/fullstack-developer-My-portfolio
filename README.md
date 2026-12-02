@@ -8,41 +8,41 @@ An editorial developer portfolio built with **React 19**, **TypeScript**, **Vite
 
 ```text
 Portfolio/
-├── portfolio-app/                  # Runnable React + TypeScript + Vite web app
+├── portfolio-app/                 
 │   ├── public/
 │   │   └── favicon.svg
 │   ├── src/
 │   │   ├── assets/
-│   │   │   ├── certificates/       # Curated SWE/Web Dev certificate assets (imported via Vite)
-│   │   │   └── profile.jpeg        # Portfolio portrait photo
+│   │   │   ├── certificates/       
+│   │   │   └── profile.jpeg        
 │   │   ├── components/
-│   │   │   ├── Certificates.tsx    # 6 high-impact SWE/Web Dev credentials + preview modal
-│   │   │   ├── Contact.tsx         # Copy-to-clipboard email + validated Direct Inbox form
-│   │   │   ├── Education.tsx       # B.Tech CSE degree, CGPA & core CS coursework
-│   │   │   ├── Footer.tsx          # Copyright & back-to-top anchor
-│   │   │   ├── Hero.tsx            # Laptop-height hero, starfield, proof metrics & portrait
-│   │   │   ├── Internships.tsx     # Dedicated industry internships section
-│   │   │   ├── Navbar.tsx          # Transparent-at-top -> glass-on-scroll navbar + theme toggle
-│   │   │   ├── OpenSource.tsx      # Dedicated Open Source PRs & Research publication section
-│   │   │   ├── ParticleCanvas.tsx  # Hero 4/5-point twinkling stars & per-section geometry
-│   │   │   ├── Projects.tsx        # 2-per-row case-study cards + architecture dialog
-│   │   │   └── Skills.tsx          # 4-column color-coded technical arsenal
+│   │   │   ├── Certificates.tsx    
+│   │   │   ├── Contact.tsx         
+│   │   │   ├── Education.tsx       
+│   │   │   ├── Footer.tsx          
+│   │   │   ├── Hero.tsx            
+│   │   │   ├── Internships.tsx     
+│   │   │   ├── Navbar.tsx          
+│   │   │   ├── OpenSource.tsx      
+│   │   │   ├── ParticleCanvas.tsx  
+│   │   │   ├── Projects.tsx        
+│   │   │   └── Skills.tsx          
 │   │   ├── data/
-│   │   │   └── portfolio.ts        # Strongly-typed portfolio content & Vite asset imports
+│   │   │   └── portfolio.ts        
 │   │   ├── types/
-│   │   │   └── portfolio.ts        # TypeScript interfaces
+│   │   │   └── portfolio.ts       
 │   │   ├── App.tsx
 │   │   ├── main.tsx
-│   │   ├── style.css               # Light-default tokens, Tailwind v4 setup & editorial classes
+│   │   ├── style.css          
 │   │   └── vite-env.d.ts
 │   ├── index.html
 │   ├── package.json
 │   ├── postcss.config.js
 │   ├── tsconfig.json
 │   └── vite.config.ts
-├── PortfolioBasic.js               # Project architecture & CMS planning script
-├── init-db.js                      # PostgreSQL schema & seed generator helper
-├── portfolio-content.js            # CLI summary script for portfolio content
+├── PortfolioBasic.js              
+├── init-db.js                    
+├── portfolio-content.js           
 └── README.md
 ```
 
