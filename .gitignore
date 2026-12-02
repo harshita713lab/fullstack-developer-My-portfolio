@@ -1,0 +1,23 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Dependencies & Build Outputs
+node_modules/
+portfolio-app/node_modules/
+portfolio-app/dist/
+portfolio-app/dist-ssr/
+*.local
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
