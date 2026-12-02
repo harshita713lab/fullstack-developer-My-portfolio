@@ -124,19 +124,11 @@ const portfolioContent = {
 
   certificates: [
     { title: "2026 NASA Space Apps Challenge — Galactic Problem Solver", issuer: "NASA Space Apps Challenge", issueDate: "Nov 2026" },
-    { title: "MERN Stack Development Internship (45 Days)", issuer: "Fotographiya Ventures Pvt. Ltd.", issueDate: "Jul 2026" },
-    { title: "Web Development Virtual Internship (4 Weeks)", issuer: "CodSoft", issueDate: "Mar 2026" },
     { title: "GETSE-2026 Research Presentation — Post-Quantum Blockchain", issuer: "RTU Kota & GEC Baran", issueDate: "Apr 2026" },
+    { title: "Web Development Virtual Internship (4 Weeks)", issuer: "CodSoft", issueDate: "Mar 2026" },
     { title: "Data Analytics Job Simulation", issuer: "Deloitte (via Forage)", issueDate: "Sep 2025" },
     { title: "Google Analytics Certification", issuer: "Google Digital Academy (Skillshop)", issueDate: "Oct 2025" },
-    { title: "120-Hour No-Code Web App Development (Bubble.io)", issuer: "Reliance Foundation Skilling Academy", issueDate: "Oct 2025" },
-    { title: "Web Design with AI Tools & Internship Portfolio", issuer: "CAD DESK Kota", issueDate: "Jun 2025" },
-    { title: "Microsoft Interview Preparation", issuer: "Unstop", issueDate: "2025" },
-    { title: "K! Hacks 3.0 — Idea Submission", issuer: "Anna University (AU), Chennai", issueDate: "2026" },
-    { title: "NationBuilding Case Study Competition 2026", issuer: "NationBuilding / Unstop", issueDate: "2026" },
-    { title: "Tata Crucible Campus Quiz 2025 — Prelims Level 1", issuer: "Tata Crucible / Internshala", issueDate: "Nov 2025" },
-    { title: "Rajasthan State Certificate in Information Technology (RS-CIT)", issuer: "VMOU Kota", issueDate: "Feb 2025" },
-    { title: "District-Level Kala Utsav — 1st Place (Solo Acting)", issuer: "Samagra Shiksha Abhiyan, Baran", issueDate: "Oct 2022" }
+    { title: "K! Hacks 3.0 — Idea Submission", issuer: "Anna University (AU), Chennai", issueDate: "2026" }
   ]
 };
 

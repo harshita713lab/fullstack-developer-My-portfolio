@@ -1,10 +1,11 @@
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { DossierBar } from './components/DossierBar';
 import { Projects } from './components/Projects';
-import { Experience } from './components/Experience';
+import { Internships } from './components/Internships';
+import { OpenSource } from './components/OpenSource';
 import { Skills } from './components/Skills';
 import { Certificates } from './components/Certificates';
+import { Education } from './components/Education';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 
@@ -14,11 +15,12 @@ function App() {
       <Navbar />
       <main className="flex-1">
         <Hero />
-        <DossierBar />
         <Projects />
-        <Experience />
+        <Internships />
+        <OpenSource />
         <Skills />
         <Certificates />
+        <Education />
         <Contact />
       </main>
       <Footer />

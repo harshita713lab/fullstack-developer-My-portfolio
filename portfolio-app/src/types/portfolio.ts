@@ -24,6 +24,8 @@ export interface Education {
   affiliation: string;
   expectedGraduation: string;
   cgpa: string;
+  coursework: string[];
+  highlights: string[];
 }
 
 export interface ProjectArchitecture {
@@ -57,7 +59,10 @@ export interface Experience {
   organization: string;
   category: 'internship' | 'hackathon' | 'open_source' | 'research';
   period: string;
+  durationBadge?: string;
   badgeLabel?: string;
+  techTags?: string[];
+  proofUrl?: string;
   highlights: string[];
 }
 
@@ -68,20 +73,14 @@ export interface Skills {
   toolsAndWorkflows: string[];
 }
 
-export type CertificateCategory =
-  | 'Internships & Tech'
-  | 'Hackathons & Research'
-  | 'Competitions & Courses';
-
 export interface Certificate {
   title: string;
   issuer: string;
   issueDate: string;
   credentialId: string;
-  category: CertificateCategory;
+  impactTag: string;
   fileUrl: string;
   fileType: 'image' | 'pdf';
-  verifyUrl?: string;
 }
 
 export interface PortfolioData {

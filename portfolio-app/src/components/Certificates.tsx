@@ -1,18 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { portfolioData } from '../data/portfolio';
-import type { Certificate, CertificateCategory } from '../types/portfolio';
+import type { Certificate } from '../types/portfolio';
 import { ParticleCanvas } from './ParticleCanvas';
-
-const CATEGORIES: Array<'All' | CertificateCategory> = [
-  'All',
-  'Internships & Tech',
-  'Hackathons & Research',
-  'Competitions & Courses',
-];
 
 export function Certificates() {
   const { certificates } = portfolioData;
-  const [activeCategory, setActiveCategory] = useState<'All' | CertificateCategory>('All');
   const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -52,11 +44,6 @@ export function Certificates() {
 
   if (certificates.length === 0) return null;
 
-  const filtered =
-    activeCategory === 'All'
-      ? certificates
-      : certificates.filter((c) => c.category === activeCategory);
-
   const handleClose = () => {
     if (dialogRef.current) {
       dialogRef.current.returnValue = '';
@@ -65,62 +52,32 @@ export function Certificates() {
   };
 
   return (
-    <section id="certificates" className="section-tone-b py-20 sm:py-24">
+    <section id="certificates" className="section-tone-b py-18 sm:py-22">
       <ParticleCanvas variant="orbits" />
 
       <div className="editorial-container relative z-10">
         {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-          <div>
-            <p className="section-eyebrow-warm mb-3">04 // Verified Credentials</p>
-            <h2 className="section-heading text-3xl sm:text-4xl lg:text-[2.65rem] mb-4">
-              Certifications &amp; <span className="font-serif-editorial gradient-cool-warm">Achievements</span>
-            </h2>
-            <div className="heading-accent-bar mb-4" />
-            <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl">
-              {certificates.length} verified certificates across internships, NASA Space Apps, research presentations, analytics, and national competitions. Click any card to inspect the certificate.
-            </p>
-          </div>
-
-          {/* Filter Pills */}
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter certificates by category">
-            {CATEGORIES.map((category) => {
-              const count =
-                category === 'All'
-                  ? certificates.length
-                  : certificates.filter((c) => c.category === category).length;
-              const isActive = activeCategory === category;
-
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => setActiveCategory(category)}
-                  className={`font-mono-code text-[11px] px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
-                    isActive
-                      ? 'border-[var(--accent-cyan)] bg-sky-400/15 text-[var(--accent-cyan)] font-semibold'
-                      : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-main)]'
-                  }`}
-                >
-                  {category} ({count})
-                </button>
-              );
-            })}
-          </div>
+        <div className="mb-10">
+          <p className="section-eyebrow-warm mb-3">05 // Verified Credentials</p>
+          <h2 className="section-heading text-3xl sm:text-4xl lg:text-[2.55rem] mb-4">
+            Software &amp; Engineering <span className="font-serif-editorial gradient-cool-warm">Certificates</span>
+          </h2>
+          <div className="heading-accent-bar mb-4" />
+          <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl">
+            Curated credentials demonstrating software engineering internships, NASA Space Apps participation, peer-reviewed research, and analytics mastery. Click any certificate to inspect it directly.
+          </p>
         </div>
 
-        {/* Certificates Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((cert) => (
+        {/* 3x2 Curated Certificates Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {certificates.map((cert) => (
             <article
               key={`${cert.credentialId}-${cert.title}`}
               onClick={() => setSelectedCert(cert)}
               className="card-tone-b editorial-card rounded-2xl p-5 cursor-pointer flex flex-col justify-between"
             >
               <div>
-                {/* Preview Thumbnail / PDF Banner */}
-                <div className="relative h-36 rounded-xl overflow-hidden border border-[var(--border-hairline)] bg-[var(--surface-subtle)] mb-4">
+                <div className="relative h-40 rounded-xl overflow-hidden border border-[var(--border-hairline)] bg-[var(--surface-subtle)] mb-4">
                   {cert.fileType === 'image' ? (
                     <img
                       src={cert.fileUrl}
@@ -132,11 +89,11 @@ export function Certificates() {
                     <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-sky-500/10 via-indigo-500/5 to-amber-500/10">
                       <div className="w-11 h-11 rounded-xl border border-amber-500/35 bg-amber-500/10 flex items-center justify-center text-[var(--accent-amber)] mb-2">
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                         </svg>
                       </div>
                       <span className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                        PDF Certificate
+                        Verified PDF Credential
                       </span>
                     </div>
                   )}
@@ -146,9 +103,8 @@ export function Certificates() {
                   </span>
                 </div>
 
-                {/* Category */}
                 <span className="inline-block font-mono-code text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 text-[var(--accent-amber)] mb-2.5">
-                  {cert.category}
+                  {cert.impactTag}
                 </span>
 
                 <h3 className="font-display-sans text-base font-bold text-[var(--text-main)] mb-1 leading-snug">
@@ -158,7 +114,7 @@ export function Certificates() {
               </div>
 
               <div className="pt-3.5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono-code text-[11px] text-[var(--text-muted)] truncate max-w-[11rem]">
+                <span className="font-mono-code text-[11px] text-[var(--text-muted)] truncate max-w-[10.5rem]">
                   ID: {cert.credentialId}
                 </span>
 
@@ -202,7 +158,7 @@ export function Certificates() {
             <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--border-hairline)]">
               <div>
                 <p className="font-mono-code text-[11px] uppercase tracking-wider text-[var(--accent-amber)] mb-1">
-                  {selectedCert.category} · {selectedCert.issueDate}
+                  {selectedCert.impactTag} · {selectedCert.issueDate}
                 </p>
                 <h1 id="certificate-dialog-title" className="font-display-sans text-xl sm:text-2xl font-bold text-[var(--text-main)]">
                   {selectedCert.title}

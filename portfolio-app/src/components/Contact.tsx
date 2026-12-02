@@ -100,18 +100,18 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="section-tone-a py-20 sm:py-24">
+    <section id="contact" className="section-tone-b py-18 sm:py-22">
       <div className="editorial-container">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Left Column: Heading + Channel Stack */}
           <div className="lg:col-span-5">
-            <p className="section-eyebrow mb-3">05 // Get In Touch</p>
+            <p className="section-eyebrow-warm mb-3">07 // Get In Touch</p>
             <h2 className="section-heading text-3xl sm:text-4xl lg:text-[2.55rem] mb-4">
-              Let&apos;s Build Something <span className="font-serif-editorial gradient-cool-warm">Meaningful</span>
+              Ready to <span className="font-serif-editorial gradient-cool-warm">Ship</span> With Your Team
             </h2>
             <div className="heading-accent-bar mb-5" />
             <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed mb-8">
-              Open to software engineering internships, full-stack web developer roles, and interesting technical collaborations.
+              Looking for a Software Engineering Intern or Full-Stack Developer who writes clean TypeScript, ships fast, and contributes upstream? Let&apos;s connect.
             </p>
 
             <div className="space-y-3.5">

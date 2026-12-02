@@ -3,80 +3,68 @@ import { portfolioData } from '../data/portfolio';
 
 const navItems = [
   { href: '#projects', label: 'Projects' },
-  { href: '#experience', label: 'Experience' },
+  { href: '#internships', label: 'Internships' },
+  { href: '#opensource', label: 'Open Source' },
   { href: '#skills', label: 'Skills' },
   { href: '#certificates', label: 'Certificates' },
+  { href: '#education', label: 'Education' },
   { href: '#contact', label: 'Contact' },
 ];
 
 type EffectiveTheme = 'light' | 'dark';
 
-function getSystemTheme(): EffectiveTheme {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
 function getCurrentEffectiveTheme(): EffectiveTheme {
   const metaContent = document.querySelector('meta[name="color-scheme"]')?.getAttribute('content');
-  if (metaContent === 'dark') return 'dark';
-  if (metaContent === 'light') return 'light';
-  return getSystemTheme();
+  return metaContent === 'dark' ? 'dark' : 'light';
 }
 
 export function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [effectiveTheme, setEffectiveTheme] = useState<EffectiveTheme>(() => getCurrentEffectiveTheme());
 
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const syncTheme = () => setEffectiveTheme(getCurrentEffectiveTheme());
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
 
-    mq.addEventListener('change', syncTheme);
-    window.addEventListener('storage', (e) => {
+    const onStorage = (e: StorageEvent) => {
       if (e.key === 'color-scheme') {
-        const meta = document.querySelector('meta[name="color-scheme"]');
-        if (meta) {
-          meta.setAttribute('content', e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : 'light dark');
-        }
-        syncTheme();
+        const next = e.newValue === 'dark' ? 'dark' : 'light';
+        document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', next);
+        setEffectiveTheme(next);
       }
-    });
+    };
+    window.addEventListener('storage', onStorage);
 
     return () => {
-      mq.removeEventListener('change', syncTheme);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('storage', onStorage);
     };
   }, []);
 
   const toggleTheme = () => {
-    const current = getCurrentEffectiveTheme();
-    const target: EffectiveTheme = current === 'dark' ? 'light' : 'dark';
-    const system = getSystemTheme();
-    const meta = document.querySelector('meta[name="color-scheme"]');
-
+    const next: EffectiveTheme = getCurrentEffectiveTheme() === 'dark' ? 'light' : 'dark';
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', next);
     try {
-      if (target === system) {
-        localStorage.removeItem('color-scheme');
-        meta?.setAttribute('content', 'light dark');
-      } else {
-        localStorage.setItem('color-scheme', target);
-        meta?.setAttribute('content', target);
-      }
+      localStorage.setItem('color-scheme', next);
     } catch {
-      meta?.setAttribute('content', target);
+      // Ignore storage errors
     }
-
-    setEffectiveTheme(target);
+    setEffectiveTheme(next);
   };
 
   const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
     setMobileMenuOpen(false);
   };
 
   return (
-    <header className="sticky top-0 z-40 navbar-glass">
+    <header
+      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+        scrolled || mobileMenuOpen ? 'navbar-glass shadow-sm' : 'navbar-transparent'
+      }`}
+    >
       <nav className="editorial-container" aria-label="Main navigation">
         <div className="flex items-center justify-between h-16">
           {/* Brand wordmark */}
@@ -92,7 +80,7 @@ export function Navbar() {
           </a>
 
           {/* Centered Desktop Links */}
-          <div className="hidden md:flex items-center gap-7">
+          <div className="hidden lg:flex items-center gap-5">
             {navItems.map((item) => (
               <a
                 key={item.href}
@@ -101,7 +89,7 @@ export function Navbar() {
                   e.preventDefault();
                   scrollToSection(item.href);
                 }}
-                className="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-main)] transition-colors"
+                className="text-xs xl:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-main)] transition-colors whitespace-nowrap"
               >
                 {item.label}
               </a>
@@ -114,9 +102,9 @@ export function Navbar() {
               href={portfolioData.profile.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center px-4 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[var(--text-main)] hover:border-[var(--accent-cyan)] transition-colors"
+              className="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[var(--text-main)] hover:border-[var(--accent-cyan)] transition-colors backdrop-blur-sm"
             >
-              Resume
+              Resume ↗
             </a>
 
             <button
@@ -124,10 +112,10 @@ export function Navbar() {
               onClick={toggleTheme}
               aria-label={effectiveTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
               title={effectiveTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition-colors cursor-pointer backdrop-blur-sm"
             >
               {effectiveTheme === 'dark' ? (
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                 </svg>
               ) : (
@@ -139,7 +127,7 @@ export function Navbar() {
 
             <button
               type="button"
-              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-main)] cursor-pointer"
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-main)] cursor-pointer"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-menu"
@@ -160,7 +148,7 @@ export function Navbar() {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div id="mobile-menu" className="md:hidden py-4 border-t border-[var(--border-hairline)]">
+          <div id="mobile-menu" className="lg:hidden py-4 border-t border-[var(--border-hairline)]">
             <div className="flex flex-col gap-1">
               {navItems.map((item) => (
                 <a
@@ -170,7 +158,7 @@ export function Navbar() {
                     e.preventDefault();
                     scrollToSection(item.href);
                   }}
-                  className="px-3 py-2.5 rounded-lg text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-main)] hover:bg-[var(--surface-subtle)]"
+                  className="px-3 py-2 rounded-lg text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-main)] hover:bg-[var(--surface-subtle)]"
                 >
                   {item.label}
                 </a>
@@ -181,7 +169,7 @@ export function Navbar() {
                 rel="noopener noreferrer"
                 className="btn-hero-cool text-sm mt-2"
               >
-                View Resume
+                View Resume ↗
               </a>
             </div>
           </div>

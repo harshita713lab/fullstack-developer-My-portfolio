@@ -5,122 +5,125 @@ import { ParticleCanvas } from './ParticleCanvas';
 
 interface ProjectCardProps {
   project: Project;
+  isFullRowSpan?: boolean;
   onOpenStory: (project: Project) => void;
 }
 
-function ProjectCard({ project, onOpenStory }: ProjectCardProps) {
+function ProjectCard({ project, isFullRowSpan = false, onOpenStory }: ProjectCardProps) {
   return (
     <article
       onClick={() => onOpenStory(project)}
-      className="card-tone-a editorial-card rounded-2xl p-6 cursor-pointer flex flex-col justify-between"
+      className={`card-tone-a editorial-card rounded-2xl p-6 cursor-pointer flex flex-col justify-between ${
+        isFullRowSpan ? 'md:col-span-2' : ''
+      }`}
     >
-      <div>
-        {/* Top Meta Row */}
-        <div className="flex items-center justify-between gap-2 mb-4">
-          <span className="font-mono-code text-[11px] px-2.5 py-1 rounded-md border border-sky-400/25 bg-sky-400/10 text-[var(--accent-cyan)]">
-            {project.metaTag}
-          </span>
-          <span className="font-mono-code text-xs text-[var(--text-muted)]">{project.date}</span>
-        </div>
+      <div className={isFullRowSpan ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-center' : ''}>
+        <div className={isFullRowSpan ? 'lg:col-span-5' : ''}>
+          {/* Top Meta Row */}
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <span className="font-mono-code text-[11px] px-2.5 py-1 rounded-md border border-sky-500/25 bg-sky-500/10 text-[var(--accent-cyan)]">
+              {project.metaTag}
+            </span>
+            <span className="font-mono-code text-xs text-[var(--text-muted)]">{project.date}</span>
+          </div>
 
-        {/* Stylized Miniature Terminal / Window Header */}
-        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3.5 mb-5">
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <div className="flex items-center gap-1.5" aria-hidden="true">
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-400/90" />
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400/90" />
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/90" />
+          {/* Stylized Miniature Window Header */}
+          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3.5 mb-4">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-400/90" />
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400/90" />
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/90" />
+              </div>
+              <span className="font-mono-code text-[10px] tracking-wider uppercase text-[var(--text-muted)] truncate">
+                {project.windowLabel}
+              </span>
             </div>
-            <span className="font-mono-code text-[10px] tracking-wider uppercase text-[var(--text-muted)] truncate">
-              {project.windowLabel}
-            </span>
+            <div className="grid grid-cols-3 gap-2" aria-hidden="true">
+              <div className="h-1.5 rounded-full bg-sky-400/80" />
+              <div className="h-1.5 rounded-full bg-amber-400/80" />
+              <div className="h-1.5 rounded-full bg-emerald-400/80" />
+            </div>
           </div>
-          <div className="grid grid-cols-3 gap-2" aria-hidden="true">
-            <div className="h-1.5 rounded-full bg-sky-400/80" />
-            <div className="h-1.5 rounded-full bg-amber-400/80" />
-            <div className="h-1.5 rounded-full bg-emerald-400/80" />
-          </div>
+
+          <h3 className="font-display-sans text-lg sm:text-xl font-bold text-[var(--text-main)] mb-3 leading-snug">
+            {project.title}
+          </h3>
         </div>
 
-        {/* Title */}
-        <h3 className="font-display-sans text-lg sm:text-xl font-bold text-[var(--text-main)] mb-3 leading-snug">
-          {project.title}
-        </h3>
+        <div className={isFullRowSpan ? 'lg:col-span-7' : ''}>
+          {/* Structured Problem / Build / Outcome */}
+          <div className="space-y-2 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed mb-5">
+            <p>
+              <span className="font-mono-code text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-500/10 text-[var(--accent-rose)] mr-1.5">
+                Problem
+              </span>
+              {project.problem}
+            </p>
+            <p>
+              <span className="font-mono-code text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-500/10 text-[var(--accent-cyan)] mr-1.5">
+                Build
+              </span>
+              {project.build}
+            </p>
+            <p>
+              <span className="font-mono-code text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/10 text-[var(--accent-emerald)] mr-1.5">
+                Outcome
+              </span>
+              {project.outcome}
+            </p>
+          </div>
 
-        {/* Structured Problem / Build / Outcome */}
-        <div className="space-y-2 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed mb-5">
-          <p>
-            <span className="font-mono-code text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-500/10 text-[var(--accent-rose)] mr-1.5">
-              Problem
-            </span>
-            {project.problem}
-          </p>
-          <p>
-            <span className="font-mono-code text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-400/10 text-[var(--accent-cyan)] mr-1.5">
-              Build
-            </span>
-            {project.build}
-          </p>
-          <p>
-            <span className="font-mono-code text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/10 text-[var(--accent-emerald)] mr-1.5">
-              Outcome
-            </span>
-            {project.outcome}
-          </p>
+          {/* Tech Stack Chips */}
+          <div className="flex flex-wrap gap-2 mb-4">
+            {project.techStack.map((tech) => (
+              <span
+                key={tech}
+                className="font-mono-code text-[11px] px-2.5 py-1 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
-      <div>
-        {/* Tech Stack Chips */}
-        <div className="flex flex-wrap gap-2 mb-5">
-          {project.techStack.map((tech) => (
-            <span
-              key={tech}
-              className="font-mono-code text-[11px] px-2.5 py-1 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]"
+      {/* Card Footer */}
+      <div className="pt-3.5 border-t border-[var(--border-hairline)] flex items-center justify-between">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenStory(project);
+          }}
+          className="text-xs font-semibold text-[var(--accent-cyan)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+        >
+          Read Architecture &amp; Story →
+        </button>
+
+        <div className="flex items-center gap-3">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="font-mono-code text-[11px] font-medium text-[var(--accent-cyan)] hover:underline"
             >
-              {tech}
-            </span>
-          ))}
-        </div>
-
-        {/* Card Footer */}
-        <div className="pt-3.5 border-t border-[var(--border-hairline)] flex items-center justify-between">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenStory(project);
-            }}
-            className="text-xs font-semibold text-[var(--accent-cyan)] hover:underline inline-flex items-center gap-1 cursor-pointer"
-          >
-            Read Story →
-          </button>
-
-          <div className="flex items-center gap-3">
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="font-mono-code text-[11px] text-[var(--text-muted)] hover:text-[var(--accent-cyan)]"
-              >
-                Live ↗
-              </a>
-            )}
-            {project.repoUrl && (
-              <a
-                href={project.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="font-mono-code text-[11px] text-[var(--text-muted)] hover:text-[var(--accent-cyan)]"
-              >
-                Code ↗
-              </a>
-            )}
-            <span className="font-mono-code text-[11px] text-[var(--text-muted)]">Case Study</span>
-          </div>
+              Live Demo ↗
+            </a>
+          )}
+          {project.repoUrl && (
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="font-mono-code text-[11px] text-[var(--text-secondary)] hover:text-[var(--accent-cyan)]"
+            >
+              GitHub ↗
+            </a>
+          )}
         </div>
       </div>
     </article>
@@ -174,26 +177,31 @@ export function Projects() {
   };
 
   return (
-    <section id="projects" className="section-tone-a py-20 sm:py-24">
+    <section id="projects" className="section-tone-b py-18 sm:py-22">
       <ParticleCanvas variant="diamonds" />
 
       <div className="editorial-container relative z-10">
         {/* Section Header */}
-        <div className="mb-12">
+        <div className="mb-10">
           <p className="section-eyebrow mb-3">01 // Engineering Case Studies</p>
-          <h2 className="section-heading text-3xl sm:text-4xl lg:text-[2.65rem] mb-4">
-            Featured <span className="font-serif-editorial gradient-cool-warm">Projects</span> &amp; Builds
+          <h2 className="section-heading text-3xl sm:text-4xl lg:text-[2.55rem] mb-4">
+            Featured <span className="font-serif-editorial gradient-cool-warm">Projects</span> &amp; Systems
           </h2>
           <div className="heading-accent-bar mb-4" />
           <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl">
-            Every card represents a real engineering problem tackled with clear architecture, reliable code, and measurable outcomes. Click any project to inspect the full build story.
+            Production builds and hackathon systems engineered with clear architecture, typed interfaces, and measurable outcomes. Click any card to inspect the full technical breakdown.
           </p>
         </div>
 
-        {/* Balanced 3-Column Editorial Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((project) => (
-            <ProjectCard key={project.slug} project={project} onOpenStory={setSelectedProject} />
+        {/* Strictly 2 Projects Per Row */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {projects.map((project, idx) => (
+            <ProjectCard
+              key={project.slug}
+              project={project}
+              isFullRowSpan={projects.length % 2 === 1 && idx === projects.length - 1}
+              onOpenStory={setSelectedProject}
+            />
           ))}
         </div>
       </div>
@@ -208,7 +216,6 @@ export function Projects() {
       >
         {selectedProject && (
           <article className="p-6 sm:p-8 space-y-6">
-            {/* Top Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-hairline)]">
               <button
                 type="button"
@@ -243,10 +250,9 @@ export function Projects() {
               </div>
             </div>
 
-            {/* Header */}
             <div>
               <div className="flex flex-wrap items-center gap-3 mb-2">
-                <span className="font-mono-code text-[11px] px-2.5 py-1 rounded-md border border-sky-400/25 bg-sky-400/10 text-[var(--accent-cyan)]">
+                <span className="font-mono-code text-[11px] px-2.5 py-1 rounded-md border border-sky-500/25 bg-sky-500/10 text-[var(--accent-cyan)]">
                   {selectedProject.metaTag}
                 </span>
                 <span className="font-mono-code text-xs text-[var(--text-muted)]">{selectedProject.date}</span>
@@ -256,7 +262,6 @@ export function Projects() {
               </h1>
             </div>
 
-            {/* 3-Layer Architecture Strip */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="card-tone-b rounded-xl p-4">
                 <p className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--accent-cyan)] mb-1">
@@ -278,7 +283,6 @@ export function Projects() {
               </div>
             </div>
 
-            {/* 4 Numbered Story Cards */}
             <div className="space-y-4">
               <div className="card-tone-b rounded-xl p-5">
                 <p className="font-mono-code text-[11px] uppercase tracking-wider text-[var(--accent-cyan)] mb-1.5">

@@ -37,9 +37,9 @@ export function Skills() {
 
       <div className="editorial-container relative z-10">
         {/* Section Header */}
-        <div className="mb-12">
-          <p className="section-eyebrow mb-3">03 // Technical Arsenal</p>
-          <h2 className="section-heading text-3xl sm:text-4xl lg:text-[2.65rem] mb-4">
+        <div className="mb-10">
+          <p className="section-eyebrow mb-3">04 // Technical Arsenal</p>
+          <h2 className="section-heading text-3xl sm:text-4xl lg:text-[2.55rem] mb-4">
             Tech Stack &amp; <span className="font-serif-editorial gradient-cool-warm">Engineering</span> Skills
           </h2>
           <div className="heading-accent-bar mb-4" />
