@@ -68,7 +68,7 @@ export function Certificates() {
           </p>
         </div>
 
-        {/* 3x2 Curated Certificates Grid */}
+        {/* Every image and document in the certificates asset folder */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {certificates.map((cert) => (
             <article
@@ -77,13 +77,13 @@ export function Certificates() {
               className="card-tone-b editorial-card rounded-2xl p-5 cursor-pointer flex flex-col justify-between"
             >
               <div>
-                <div className="relative h-40 rounded-xl overflow-hidden border border-[var(--border-hairline)] bg-[var(--surface-subtle)] mb-4">
+                <div className="relative h-48 rounded-xl overflow-hidden border border-[var(--border-hairline)] bg-[var(--surface-subtle)] mb-4">
                   {cert.fileType === 'image' ? (
                     <img
                       src={cert.fileUrl}
                       alt={cert.title}
                       loading="lazy"
-                      className="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-105"
+                      className="w-full h-full object-contain transition-transform duration-500 hover:scale-[1.03]"
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-sky-500/10 via-indigo-500/5 to-amber-500/10">
@@ -111,6 +111,9 @@ export function Certificates() {
                   {cert.title}
                 </h3>
                 <p className="text-xs text-[var(--text-secondary)] mb-4">{cert.issuer}</p>
+                <p className="text-sm leading-relaxed text-[var(--text-secondary)] mb-4">
+                  {cert.description}
+                </p>
               </div>
 
               <div className="pt-3.5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
@@ -165,6 +168,9 @@ export function Certificates() {
                 </h1>
                 <p className="text-xs text-[var(--text-secondary)] mt-1">
                   {selectedCert.issuer} · <span className="font-mono-code">ID: {selectedCert.credentialId}</span>
+                </p>
+                <p className="text-sm leading-relaxed text-[var(--text-secondary)] mt-3 max-w-3xl">
+                  {selectedCert.description}
                 </p>
               </div>
 

@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
-import { portfolioData } from '../data/portfolio';
 
 const navItems = [
   { href: '#projects', label: 'Projects' },
-  { href: '#internships', label: 'Internships' },
+  { href: '#internships', label: 'Experience' },
   { href: '#opensource', label: 'Open Source' },
   { href: '#skills', label: 'Skills' },
   { href: '#certificates', label: 'Certificates' },
   { href: '#education', label: 'Education' },
-  { href: '#contact', label: 'Contact' },
+  { href: '#contact', label: 'Hire Me' },
 ];
 
 type EffectiveTheme = 'light' | 'dark';
@@ -18,7 +17,11 @@ function getCurrentEffectiveTheme(): EffectiveTheme {
   return metaContent === 'dark' ? 'dark' : 'light';
 }
 
-export function Navbar() {
+interface NavbarProps {
+  onOpenResume: () => void;
+}
+
+export function Navbar({ onOpenResume }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [effectiveTheme, setEffectiveTheme] = useState<EffectiveTheme>(() => getCurrentEffectiveTheme());
@@ -61,7 +64,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 no-print ${
         scrolled || mobileMenuOpen ? 'navbar-glass shadow-sm' : 'navbar-transparent'
       }`}
     >
@@ -98,14 +101,13 @@ export function Navbar() {
 
           {/* Right Action Cluster */}
           <div className="flex items-center gap-2.5">
-            <a
-              href={portfolioData.profile.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[var(--text-main)] hover:border-[var(--accent-cyan)] transition-colors backdrop-blur-sm"
+            <button
+              type="button"
+              onClick={onOpenResume}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[var(--text-main)] hover:border-[var(--accent-cyan)] transition-colors backdrop-blur-sm cursor-pointer"
             >
-              Resume ↗
-            </a>
+              Resume
+            </button>
 
             <button
               type="button"
@@ -163,14 +165,16 @@ export function Navbar() {
                   {item.label}
                 </a>
               ))}
-              <a
-                href={portfolioData.profile.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-hero-cool text-sm mt-2"
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenResume();
+                }}
+                className="btn-hero-cool text-sm mt-2 cursor-pointer"
               >
-                View Resume ↗
-              </a>
+                Resume
+              </button>
             </div>
           </div>
         )}

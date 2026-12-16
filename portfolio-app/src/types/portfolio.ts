@@ -79,6 +79,7 @@ export interface Certificate {
   issueDate: string;
   credentialId: string;
   impactTag: string;
+  description: string;
   fileUrl: string;
   fileType: 'image' | 'pdf';
 }

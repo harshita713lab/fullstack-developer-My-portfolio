@@ -1,25 +1,132 @@
-import type { PortfolioData } from '../types/portfolio';
-import nasaCertUrl from '../assets/certificates/nasa-space-apps-2026.pdf?url';
-import getseResearchImg from '../assets/certificates/getse-2026-research.jpeg';
-import codsoftCertUrl from '../assets/certificates/codsoft-web-dev.pdf?url';
-import deloitteCertUrl from '../assets/certificates/deloitte-data-analytics.pdf?url';
-import googleAnalyticsImg from '../assets/certificates/google-analytics.png';
-import khacksCertUrl from '../assets/certificates/khacks-3-0.pdf?url';
+import type { Certificate, PortfolioData } from '../types/portfolio';
+
+const certificateAssets = import.meta.glob('../assets/certificates/*', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+const resumeAssets = import.meta.glob('../assets/Resume/*.{pdf,PDF}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+const resolvedResume = Object.entries(resumeAssets)[0]?.[1] ?? '';
+
+type CertificateDetails = Omit<Certificate, 'fileUrl' | 'fileType'>;
+
+const certificateDetails: Record<string, CertificateDetails> = {
+  'DeoliteCertificateDataAnalyst.jpeg': {
+    title: 'Deloitte Data Analytics Job Simulation',
+    issuer: 'Deloitte via Forage',
+    issueDate: 'Sep 2025',
+    credentialId: '68d21acf2f786faf492dcbe0',
+    impactTag: 'Data & Forensics',
+    description:
+      'Completed practical tasks in data analysis and forensic technology. Builds skills in analytical investigation, interpreting evidence, and communicating data-led findings.',
+  },
+  'GenrativeArtificialInteligence.jpeg': {
+    title: 'Generative Artificial Intelligence',
+    issuer: 'IBM SkillsBuild',
+    issueDate: 'Dec 2026',
+    credentialId: 'PLAN-48EB3211A34F',
+    impactTag: 'Generative AI',
+    description:
+      'Covers generative AI concepts and how AI models create useful content. Develops familiarity with prompting, model capabilities, and responsible AI use.',
+  },
+  'GoogleCertificateForDataAnalyst.jpeg': {
+    title: 'Google Analytics Certification',
+    issuer: 'Google Digital Academy (Skillshop)',
+    issueDate: 'Oct 2025',
+    credentialId: '162614526',
+    impactTag: 'Product Analytics',
+    description:
+      'Covers measuring and interpreting website or app activity with Google Analytics. Builds skills in reading analytics reports and turning engagement data into decisions.',
+  },
+  'IBMGMdelForSD.jpeg': {
+    title: 'IBM Granite Models for Software Development',
+    issuer: 'IBM SkillsBuild',
+    issueDate: 'Dec 2026',
+    credentialId: 'ALM-COURSE_4058914',
+    impactTag: 'AI for Development',
+    description:
+      'Introduces IBM Granite models and their use in software development workflows. Builds skills in applying generative AI to coding tasks and evaluating model output.',
+  },
+  'K-HacksCertificate.jpeg': {
+    title: 'K! Hacks 3.0 — Idea Submission',
+    issuer: 'Anna University (AU), Chennai · Unstop',
+    issueDate: '2026',
+    credentialId: 'KHACKS-3.0',
+    impactTag: 'National Hackathon',
+    description:
+      'Recognizes participation in the K! Hacks 3.0 idea-submission track. Highlights early-stage problem framing, solution ideation, and communicating a project concept.',
+  },
+  'Nasa-Certificate.jpeg': {
+    title: '2026 NASA Space Apps Challenge — Galactic Problem Solver',
+    issuer: 'NASA Space Apps Challenge',
+    issueDate: 'Nov 2026',
+    credentialId: 'NASA-SPACE-APPS-2026',
+    impactTag: 'Global Hackathon',
+    description:
+      'Recognizes outstanding participation addressing challenges on Earth and in space. Demonstrates collaborative problem-solving, innovation, and work on a global challenge.',
+  },
+  'Research-certificate.jpeg': {
+    title: 'GETSE-2026 Research Presentation — Post-Quantum Blockchain',
+    issuer: 'Rajasthan Technical University, Kota & GEC Baran',
+    issueDate: 'Apr 2026',
+    credentialId: 'GETSE-2026',
+    impactTag: 'Published Research',
+    description:
+      'Presented research on post-quantum blockchain challenges and solutions at GETSE-2026. Covers blockchain security, post-quantum considerations, and technical research communication.',
+  },
+  'WhatsApp Image 2026-12-15 at 10.27.31 PM.jpeg': {
+    title: 'GETSE-2026 Research Presentation — Alternate Scan',
+    issuer: 'Rajasthan Technical University, Kota & GEC Baran',
+    issueDate: 'Apr 2026',
+    credentialId: 'GETSE-2026-ALT',
+    impactTag: 'Research Certificate',
+    description:
+      'An additional scan of the GETSE-2026 research presentation certificate, included as a separate asset. It documents the post-quantum blockchain presentation and the same research communication skills.',
+  },
+};
+
+const certificates: Certificate[] = Object.entries(certificateAssets).map(([path, url]) => {
+  const fileName = path.split('/').pop() ?? 'Certificate';
+  const rawName = fileName.replace(/\.[^.]+$/, '');
+  const fallbackTitle = rawName.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const details = certificateDetails[fileName] ?? {
+    title: fallbackTitle,
+    issuer: 'Verified Credential',
+    issueDate: 'Date shown on certificate',
+    credentialId: rawName.toUpperCase().slice(0, 18),
+    impactTag: 'Certificate',
+    description:
+      'Credential details are shown in the certificate preview. This asset is included directly from the certificates folder.',
+  };
+  const isImage = /\.(png|jpe?g|webp|gif|avif|svg)$/i.test(fileName);
+
+  return {
+    ...details,
+    fileUrl: url,
+    fileType: isImage ? 'image' : 'pdf',
+  };
+});
 
 export const portfolioData: PortfolioData = {
   profile: {
     fullName: 'Harshita Rathore',
     firstName: 'HARSHITA',
     lastName: 'Rathore',
-    headline: 'Full-Stack & React / TypeScript Software Engineer',
-    availabilityBadge: 'Open to SDE Internships & Full-Stack Roles • Class of 2028',
-    bio: 'Shipping production React + TypeScript interfaces, automated media pipelines, and resilient open-source contributions. 3 industry internships, NASA Space Apps Galactic Problem Solver, and published research co-author.',
-    location: 'India • Open to Remote',
+    headline: 'Full-Stack Software Engineer · React, TypeScript & Node.js',
+    availabilityBadge: 'Available for SDE Internships & Full-Stack Roles • Class of 2028',
+    bio: 'Production-minded engineer shipping typed React + TypeScript interfaces, automated Remotion/FFmpeg media pipelines, and resilient open-source PRs. 3 industry internships, NASA Space Apps Galactic Problem Solver, and published post-quantum research co-author.',
+    location: 'India • Open to Remote & Relocation',
     email: 'harshitar713@gmail.com',
     whatsappUrl: 'https://wa.me/918824127624',
     githubUrl: 'https://github.com/harshita713lab',
     linkedinUrl: 'https://www.linkedin.com/in/harshita-rathore-cs/',
-    resumeUrl: 'https://drive.google.com/file/d/1gMgzLgOyhsFgmI4WtwVMnu7eZ6HAorW5/view?usp=drive_link',
+    resumeUrl: resolvedResume,
     resumeSummary: {
       degree: 'B.Tech in Computer Science and Engineering (Expected 2028)',
       cgpa: '7.79',
@@ -156,9 +263,9 @@ Real-time private room chat application migrated to React and Firebase Realtime 
       durationBadge: '45 Days • Production',
       techTags: ['React', 'Node.js', 'MERN', 'Remotion', 'FFmpeg'],
       highlights: [
-        'Built responsive React service pages (Anniversary, Birthday, Maternity, Roka, Corporate Events)',
-        'Engineered a hybrid API + deterministic fallback customer support chatbot',
-        'Contributed to an automated video reel generator powered by React, Node.js, Remotion, and FFmpeg',
+        'Built responsive React service pages for five event categories.',
+        'Developed a customer-support chatbot with API responses and a reliable fallback flow.',
+        'Contributed to automated video generation using React, Remotion, and FFmpeg.',
       ],
     },
     {
@@ -169,7 +276,8 @@ Real-time private room chat application migrated to React and Firebase Realtime 
       durationBadge: '4 Weeks • Certified',
       techTags: ['HTML5', 'CSS3', 'JavaScript', 'Responsive UI'],
       highlights: [
-        'Completed 4-week virtual web engineering internship delivering responsive landing pages and interactive UI components',
+        'Completed a four-week virtual web development internship focused on responsive web experiences.',
+        'Built landing pages and interactive UI components using HTML, CSS, and JavaScript.',
       ],
     },
     {
@@ -180,7 +288,8 @@ Real-time private room chat application migrated to React and Firebase Realtime 
       durationBadge: '15 Days',
       techTags: ['UI Prototyping', 'AI Workflows', 'Web Design'],
       highlights: [
-        'Completed 15-day intensive focused on structured UI layout systems and AI-assisted web design workflows',
+        'Completed an intensive program in web design with AI tools, strengthening visual and layout fundamentals.',
+        'Used AI-assisted workflows to explore page structures and refine web design concepts.',
       ],
     },
     {
@@ -226,60 +335,5 @@ Real-time private room chat application migrated to React and Firebase Realtime 
     toolsAndWorkflows: ['Git', 'GitHub', 'Vite', 'Figma', 'FFmpeg', 'Remotion', 'AI-Assisted Development'],
   },
 
-  certificates: [
-    {
-      title: '2026 NASA Space Apps Challenge — Galactic Problem Solver',
-      issuer: 'NASA Space Apps Challenge',
-      issueDate: 'Nov 2026',
-      credentialId: 'NASA-SPACE-APPS-2026',
-      impactTag: 'Global Hackathon',
-      fileUrl: nasaCertUrl,
-      fileType: 'pdf',
-    },
-    {
-      title: 'GETSE-2026 Research Presentation — Post-Quantum Blockchain',
-      issuer: 'Rajasthan Technical University, Kota & GEC Baran',
-      issueDate: 'Apr 2026',
-      credentialId: 'GETSE-2026',
-      impactTag: 'Published Research',
-      fileUrl: getseResearchImg,
-      fileType: 'image',
-    },
-    {
-      title: 'Web Development Virtual Internship (4 Weeks)',
-      issuer: 'CodSoft (ISO 9001:2015 / MSME)',
-      issueDate: 'Mar 2026',
-      credentialId: '8c7c4ee',
-      impactTag: 'Web Engineering',
-      fileUrl: codsoftCertUrl,
-      fileType: 'pdf',
-    },
-    {
-      title: 'Data Analytics Job Simulation',
-      issuer: 'Deloitte (via Forage)',
-      issueDate: 'Sep 2025',
-      credentialId: '68d21acf2f786faf492dcbe0',
-      impactTag: 'Data & Forensics',
-      fileUrl: deloitteCertUrl,
-      fileType: 'pdf',
-    },
-    {
-      title: 'Google Analytics Certification',
-      issuer: 'Google Digital Academy (Skillshop)',
-      issueDate: 'Oct 2025',
-      credentialId: '162614526',
-      impactTag: 'Product Analytics',
-      fileUrl: googleAnalyticsImg,
-      fileType: 'image',
-    },
-    {
-      title: 'K! Hacks 3.0 — Idea Submission',
-      issuer: 'Anna University (AU), Chennai • Unstop',
-      issueDate: '2026',
-      credentialId: 'KHACKS-3.0',
-      impactTag: 'National Hackathon',
-      fileUrl: khacksCertUrl,
-      fileType: 'pdf',
-    },
-  ],
+  certificates,
 };

@@ -1,8 +1,12 @@
-import profilePhoto from '../assets/profile.jpeg';
+import fallbackProfilePhoto from '../assets/profile.jpeg';
 import { portfolioData } from '../data/portfolio';
 import { ParticleCanvas } from './ParticleCanvas';
 
-export function Hero() {
+interface HeroProps {
+  onOpenResume: () => void;
+}
+
+export function Hero({ onOpenResume }: HeroProps) {
   const { profile } = portfolioData;
 
   const scrollToProjects = () => {
@@ -12,33 +16,33 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="section-tone-a hero-ambient pt-20 pb-8 lg:h-screen lg:min-h-[600px] lg:max-h-[780px] flex items-center"
+      className="section-tone-a hero-ambient pt-22 pb-12 lg:min-h-[680px] flex items-center"
     >
       <ParticleCanvas variant="hero" />
 
       <div className="editorial-container relative z-10 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Left Editorial Identity Stack */}
           <div className="lg:col-span-7 hero-text-shield animate-fade-slide">
             {/* Availability Pill */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-sky-500/30 bg-sky-500/10 text-xs font-medium text-[var(--accent-cyan)] mb-4">
-              <span className="w-2 h-2 rounded-full bg-[var(--accent-cyan)] animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 text-xs font-medium text-[var(--accent-emerald)] mb-4">
+              <span className="w-2 h-2 rounded-full bg-[var(--accent-emerald)] animate-pulse" />
               {profile.availabilityBadge}
             </div>
 
             {/* Eyebrow */}
             <p className="font-mono-code text-[11px] tracking-[0.22em] uppercase text-[var(--accent-cyan)] mb-2">
-              HELLO, I&apos;M
+              HELLO, I&apos;M READY TO BUILD FOR YOUR TEAM
             </p>
 
             {/* Luxury Serif + Geometric Sans Name Lockup */}
             <h1 className="mb-3.5">
-              <span className="block font-serif-editorial text-4xl sm:text-5xl xl:text-[4rem] font-bold tracking-[-0.025em] leading-[0.94] text-[var(--text-main)]">
+              <span className="block font-serif-editorial text-4xl sm:text-5xl xl:text-[4.15rem] font-bold tracking-[-0.025em] leading-[0.94] text-[var(--text-main)]">
                 {profile.firstName}
               </span>
               <span className="mt-2 flex items-center gap-3">
                 <span className="inline-block w-10 h-[3px] rounded-full bg-gradient-to-r from-[var(--accent-cyan)] to-[var(--accent-indigo)]" />
-                <span className="font-display-sans text-2xl sm:text-[1.7rem] font-extrabold tracking-tight text-[var(--text-main)]">
+                <span className="font-display-sans text-2xl sm:text-[1.75rem] font-extrabold tracking-tight text-[var(--text-main)]">
                   {profile.lastName}
                 </span>
               </span>
@@ -50,27 +54,36 @@ export function Hero() {
             </h2>
 
             {/* Hiring-Engineer Pitch */}
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed max-w-xl mb-5">
+            <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed max-w-xl mb-5">
               {profile.bio}
             </p>
 
+            {/* Recruiter Value Bullets */}
+            <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[var(--text-secondary)] mb-6">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="text-[var(--accent-cyan)] font-bold">✓</span> Production React + TypeScript
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="text-[var(--accent-emerald)] font-bold">✓</span> Remotion &amp; FFmpeg Automation
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="text-[var(--accent-amber)] font-bold">✓</span> Published Co-Author &amp; OSS PRs
+              </span>
+            </div>
+
             {/* CTAs + Social Icons */}
-            <div className="flex flex-wrap items-center gap-3 mb-6">
+            <div className="flex flex-wrap items-center gap-3 mb-7">
               <button type="button" onClick={scrollToProjects} className="btn-hero-cool cursor-pointer">
-                View Projects ↓
+                Explore Case Studies ↓
               </button>
 
-              <a
-                href={profile.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-outline-editorial"
+              <button
+                type="button"
+                onClick={onOpenResume}
+                className="btn-outline-editorial cursor-pointer"
               >
-                <svg className="w-4 h-4 text-[var(--accent-cyan)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
                 Resume
-              </a>
+              </button>
 
               <div className="flex items-center gap-2 ml-0 sm:ml-1">
                 <a
@@ -116,15 +129,15 @@ export function Hero() {
 
             {/* Compact Proof Strip for Hiring Engineers */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-xl">
-              <div className="card-tone-a rounded-xl px-3 py-2">
+              <div className="card-tone-a rounded-xl px-3 py-2.5">
                 <p className="font-display-sans text-base font-extrabold text-[var(--accent-cyan)]">
-                  3
+                  3 Roles
                 </p>
                 <p className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                   Internships
                 </p>
               </div>
-              <div className="card-tone-a rounded-xl px-3 py-2">
+              <div className="card-tone-a rounded-xl px-3 py-2.5">
                 <p className="font-display-sans text-base font-extrabold text-[var(--accent-indigo)]">
                   2+ Repos
                 </p>
@@ -132,15 +145,15 @@ export function Hero() {
                   Open Source PRs
                 </p>
               </div>
-              <div className="card-tone-a rounded-xl px-3 py-2">
+              <div className="card-tone-a rounded-xl px-3 py-2.5">
                 <p className="font-display-sans text-base font-extrabold text-[var(--accent-amber)]">
                   NASA
                 </p>
                 <p className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                  Space Apps '26
+                  Space Apps &apos;26
                 </p>
               </div>
-              <div className="card-tone-a rounded-xl px-3 py-2">
+              <div className="card-tone-a rounded-xl px-3 py-2.5">
                 <p className="font-display-sans text-base font-extrabold text-[var(--accent-emerald)]">
                   7.79
                 </p>
@@ -151,22 +164,32 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Right Static Portrait Stage (No Edit Controls) */}
+          {/* Right rectangular portrait */}
           <div className="lg:col-span-5 flex flex-col items-center justify-center animate-fade-slide">
-            <div className="portrait-rim-glow w-full max-w-[300px] xl:max-w-[325px]">
-              <div className="relative rounded-3xl overflow-hidden border border-[var(--border-strong)] bg-[var(--card-tone-a)] p-2 shadow-xl">
+            <div className="relative w-full max-w-[330px] sm:max-w-[380px] flex flex-col items-center">
+              <div
+                aria-hidden="true"
+                className="absolute inset-8 bg-gradient-to-tr from-sky-500/20 via-indigo-500/15 to-amber-400/20 blur-3xl"
+              />
+
+              <div className="relative z-10 w-full aspect-[4/5] overflow-hidden rounded-xl shadow-2xl">
                 <img
-                  src={profilePhoto}
+                  src={fallbackProfilePhoto}
                   alt={`${profile.fullName} — Full-Stack Software Engineer`}
-                  className="w-full h-[310px] sm:h-[340px] lg:h-[370px] object-cover object-top rounded-2xl"
+                  className="w-full h-full object-cover object-[center_18%]"
                 />
-                <div className="mt-2 px-2 py-1 flex items-center justify-between text-[11px]">
-                  <span className="font-mono-code text-[var(--text-muted)]">B.Tech CSE &apos;28</span>
-                  <span className="inline-flex items-center gap-1.5 font-mono-code text-[var(--accent-emerald)] font-medium">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-emerald)]" />
-                    Remote Ready
-                  </span>
-                </div>
+              </div>
+
+              {/* Floating Credential Ribbon */}
+              <div className="relative z-20 mt-3 px-4 py-2 rounded-full card-tone-a border border-[var(--border-strong)] flex items-center gap-3 text-[11px] shadow-lg">
+                <span className="font-mono-code font-semibold text-[var(--text-main)]">
+                  B.Tech CSE &apos;28
+                </span>
+                <span className="text-[var(--border-strong)]">•</span>
+                <span className="inline-flex items-center gap-1.5 font-mono-code text-[var(--accent-emerald)] font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-[var(--accent-emerald)]" />
+                  Hire Ready
+                </span>
               </div>
             </div>
           </div>
