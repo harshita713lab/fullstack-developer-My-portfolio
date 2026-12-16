@@ -20,7 +20,7 @@ export function Hero({ onOpenResume }: HeroProps) {
     >
       <ParticleCanvas variant="hero" />
 
-      <div className="editorial-container relative z-10 w-full">
+      <div className="relative z-10 w-full px-6 sm:px-10 lg:px-16 xl:px-20 2xl:px-28">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Left Editorial Identity Stack */}
           <div className="lg:col-span-7 hero-text-shield animate-fade-slide">
@@ -57,19 +57,6 @@ export function Hero({ onOpenResume }: HeroProps) {
             <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed max-w-xl mb-5">
               {profile.bio}
             </p>
-
-            {/* Recruiter Value Bullets */}
-            <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[var(--text-secondary)] mb-6">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="text-[var(--accent-cyan)] font-bold">✓</span> Production React + TypeScript
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="text-[var(--accent-emerald)] font-bold">✓</span> Remotion &amp; FFmpeg Automation
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="text-[var(--accent-amber)] font-bold">✓</span> Published Co-Author &amp; OSS PRs
-              </span>
-            </div>
 
             {/* CTAs + Social Icons */}
             <div className="flex flex-wrap items-center gap-3 mb-7">
@@ -127,46 +114,11 @@ export function Hero({ onOpenResume }: HeroProps) {
               </div>
             </div>
 
-            {/* Compact Proof Strip for Hiring Engineers */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-xl">
-              <div className="card-tone-a rounded-xl px-3 py-2.5">
-                <p className="font-display-sans text-base font-extrabold text-[var(--accent-cyan)]">
-                  3 Roles
-                </p>
-                <p className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                  Internships
-                </p>
-              </div>
-              <div className="card-tone-a rounded-xl px-3 py-2.5">
-                <p className="font-display-sans text-base font-extrabold text-[var(--accent-indigo)]">
-                  2+ Repos
-                </p>
-                <p className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                  Open Source PRs
-                </p>
-              </div>
-              <div className="card-tone-a rounded-xl px-3 py-2.5">
-                <p className="font-display-sans text-base font-extrabold text-[var(--accent-amber)]">
-                  NASA
-                </p>
-                <p className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                  Space Apps &apos;26
-                </p>
-              </div>
-              <div className="card-tone-a rounded-xl px-3 py-2.5">
-                <p className="font-display-sans text-base font-extrabold text-[var(--accent-emerald)]">
-                  7.79
-                </p>
-                <p className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                  B.Tech CSE CGPA
-                </p>
-              </div>
-            </div>
           </div>
 
           {/* Right rectangular portrait */}
           <div className="lg:col-span-5 flex flex-col items-center justify-center animate-fade-slide">
-            <div className="relative w-full max-w-[330px] sm:max-w-[380px] flex flex-col items-center">
+            <div className="relative w-full max-w-[380px] lg:max-w-[500px] flex flex-col items-center">
               <div
                 aria-hidden="true"
                 className="absolute inset-8 bg-gradient-to-tr from-sky-500/20 via-indigo-500/15 to-amber-400/20 blur-3xl"
