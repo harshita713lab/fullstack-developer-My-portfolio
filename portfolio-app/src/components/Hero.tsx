@@ -16,7 +16,7 @@ export function Hero({ onOpenResume }: HeroProps) {
   return (
     <section
       id="top"
-      className="section-tone-a hero-ambient pt-24 pb-14 sm:pt-28 sm:pb-16 lg:min-h-[680px] flex items-center"
+      className="section-tone-a hero-ambient pt-24 pb-14 sm:pt-28 sm:pb-16 lg:min-h-[720px] flex items-center"
     >
       <ParticleCanvas variant="hero" />
 

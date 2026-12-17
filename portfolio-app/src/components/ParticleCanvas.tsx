@@ -15,30 +15,33 @@ interface ParticleCanvasProps {
   className?: string;
 }
 
-interface Vec3 {
-  x: number;
-  y: number;
-  z: number;
-}
-
-interface MorphStarParticle {
-  starNorm: Vec3;
-  cloudNorm: Vec3;
-  dx: number;
-  dy: number;
-  dz: number;
+interface StarCloudParticle {
+  nx: number;
+  ny: number;
+  nz: number;
+  ox: number;
+  oy: number;
   vx: number;
   vy: number;
-  vz: number;
-  floatPhase: number;
-  floatSpeed: number;
-  floatAmp: number;
-  radius: number;
+  baseSize: number;
   baseAlpha: number;
-  twinklePhase: number;
-  twinkleSpeed: number;
-  colorIndex: number;
-  isAmbientDust: boolean;
+  colorIdx: number;
+  isSparkle: boolean;
+  phase: number;
+  driftSpeed: number;
+  driftAmp: number;
+}
+
+interface HeroAmbientOrb {
+  x: number;
+  y: number;
+  size: number;
+  alpha: number;
+  colorIdx: number;
+  isSparkle: boolean;
+  phase: number;
+  driftX: number;
+  driftY: number;
 }
 
 interface AmbientParticle {
@@ -53,80 +56,98 @@ interface AmbientParticle {
   phase: number;
 }
 
-/**
- * Generates normalized 3D coordinates along the edges, ridges, and core
- * of a faceted 5-point 3D star (stellated decahedron).
- */
-function build3DStarGeometryPoints(): Vec3[] {
-  const outerR = 1.0;
-  const innerR = 0.42;
-  const apexZ = 0.38;
-  const frontApex: Vec3 = { x: 0, y: 0, z: apexZ };
-  const backApex: Vec3 = { x: 0, y: 0, z: -apexZ };
+const DARK_HERO_PALETTE: Array<[number, number, number]> = [
+  [180, 197, 228], // Soft periwinkle
+  [142, 164, 200], // Cool slate
+  [186, 230, 253], // Soft sky mist
+  [214, 184, 156], // Warm champagne gold
+];
 
-  const ring: Vec3[] = [];
-  for (let i = 0; i < 10; i++) {
-    const angle = (i * Math.PI) / 5 - Math.PI / 2;
-    const r = i % 2 === 0 ? outerR : innerR;
-    ring.push({
-      x: Math.cos(angle) * r,
-      y: Math.sin(angle) * r,
-      z: 0,
-    });
-  }
+const LIGHT_HERO_PALETTE: Array<[number, number, number]> = [
+  [74, 100, 145],  // Muted periwinkle slate
+  [56, 139, 200],  // Soft sky blue
+  [113, 137, 176], // Soft steel blue
+  [166, 123, 83],  // Soft warm amber
+];
 
-  const edges: Array<[Vec3, Vec3]> = [];
-  for (let i = 0; i < 10; i++) {
-    const curr = ring[i];
-    const next = ring[(i + 1) % 10];
-    edges.push([curr, next]);
-    edges.push([curr, frontApex]);
-    edges.push([curr, backApex]);
-  }
-
-  const points: Vec3[] = [];
-  const samplesPerEdge = 7;
-  for (const [a, b] of edges) {
-    for (let s = 0; s < samplesPerEdge; s++) {
-      const t = s / samplesPerEdge;
-      points.push({
-        x: a.x + (b.x - a.x) * t + (Math.random() - 0.5) * 0.028,
-        y: a.y + (b.y - a.y) * t + (Math.random() - 0.5) * 0.028,
-        z: a.z + (b.z - a.z) * t + (Math.random() - 0.5) * 0.028,
-      });
-    }
-  }
-
-  for (let i = 0; i < 10; i++) {
-    const v = ring[i];
-    points.push({ x: v.x * 0.58, y: v.y * 0.58, z: (Math.random() - 0.5) * 0.14 });
-  }
-  points.push(frontApex, backApex, { x: 0, y: 0, z: 0 });
-
-  return points;
+function createOrbSprite(rgb: [number, number, number]): HTMLCanvasElement {
+  const size = 64;
+  const off = document.createElement('canvas');
+  off.width = size;
+  off.height = size;
+  const octx = off.getContext('2d');
+  if (!octx) return off;
+  const g = octx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0.0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.92)`);
+  g.addColorStop(0.28, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.48)`);
+  g.addColorStop(0.65, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.14)`);
+  g.addColorStop(1.0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+  octx.fillStyle = g;
+  octx.fillRect(0, 0, size, size);
+  return off;
 }
 
-function rotate3D(p: Vec3, rx: number, ry: number, rz: number): Vec3 {
-  const cosX = Math.cos(rx);
-  const sinX = Math.sin(rx);
-  const y1 = p.y * cosX - p.z * sinX;
-  const z1 = p.y * sinX + p.z * cosX;
+function createSparkleSprite(rgb: [number, number, number]): HTMLCanvasElement {
+  const size = 64;
+  const off = document.createElement('canvas');
+  off.width = size;
+  off.height = size;
+  const sctx = off.getContext('2d');
+  if (!sctx) return off;
+  const c = size / 2;
 
-  const cosY = Math.cos(ry);
-  const sinY = Math.sin(ry);
-  const x2 = p.x * cosY + z1 * sinY;
-  const z2 = -p.x * sinY + z1 * cosY;
+  const g = sctx.createRadialGradient(c, c, 0, c, c, c * 0.85);
+  g.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.42)`);
+  g.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+  sctx.fillStyle = g;
+  sctx.fillRect(0, 0, size, size);
 
-  const cosZ = Math.cos(rz);
-  const sinZ = Math.sin(rz);
-  const x3 = x2 * cosZ - y1 * sinZ;
-  const y3 = x2 * sinZ + y1 * cosZ;
-
-  return { x: x3, y: y3, z: z2 };
+  const r = size * 0.35;
+  sctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.92)`;
+  sctx.beginPath();
+  sctx.moveTo(c, c - r);
+  sctx.quadraticCurveTo(c, c, c + r, c);
+  sctx.quadraticCurveTo(c, c, c, c + r);
+  sctx.quadraticCurveTo(c, c, c - r, c);
+  sctx.quadraticCurveTo(c, c, c, c - r);
+  sctx.closePath();
+  sctx.fill();
+  return off;
 }
 
-function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const STAR_POINTS = 5;
+const STAR_VERTS = Array.from({ length: STAR_POINTS * 2 }, (_, i) => {
+  const a = -Math.PI / 2 + (i * Math.PI) / STAR_POINTS;
+  const r = i % 2 === 0 ? 1.0 : 0.4;
+  return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+});
+
+function sampleStarPoint3D() {
+  const wedge = Math.floor(Math.random() * (STAR_POINTS * 2));
+  const v1 = STAR_VERTS[wedge];
+  const v2 = STAR_VERTS[(wedge + 1) % (STAR_POINTS * 2)];
+  let u = Math.random();
+  let v = Math.random();
+  if (Math.random() < 0.38) {
+    const t = Math.random();
+    u = t * 0.92;
+    v = (1 - t) * 0.92;
+  } else if (u + v > 1) {
+    u = 1 - u;
+    v = 1 - v;
+  }
+  const x2d = u * v1.x + v * v2.x;
+  const y2d = u * v1.y + v * v2.y;
+  const dist = Math.hypot(x2d, y2d);
+  const jitter = 0.02 + Math.pow(dist, 1.75) * 0.042;
+  const maxZ = Math.max(0.05, (1 - dist * 0.8) * 0.32);
+  const zRand = (Math.random() + Math.random() + Math.random()) / 3 - 0.5;
+  return {
+    nx: x2d + (Math.random() - 0.5) * 2 * jitter,
+    ny: y2d + (Math.random() - 0.5) * 2 * jitter,
+    nz: zRand * 2 * maxZ,
+    edge: Math.min(1, dist),
+  };
 }
 
 function drawFourPointSparkle(
@@ -166,18 +187,83 @@ export function ParticleCanvas({ variant, className = '' }: ParticleCanvasProps)
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width = 0;
     let height = 0;
+    let centerX = 0;
+    let centerY = 0;
+    let starRadius = 0;
     let animationId = 0;
     let inViewport = true;
-    let elapsed = 0;
+    let lastFrame = performance.now();
+    let time = 0;
 
-    const pointer = { x: -9999, y: -9999, normX: 0, normY: 0, active: false };
-    const cameraTilt = { x: 0, y: 0 };
+    const pointer = { x: -9999, y: -9999, active: false, radius: 155 };
 
     const isDarkTheme = () => {
       const meta = document.querySelector('meta[name="color-scheme"]')?.getAttribute('content');
       if (meta === 'dark') return true;
       if (meta === 'light') return false;
       return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    };
+
+    let cachedDark = isDarkTheme();
+    let orbSprites: HTMLCanvasElement[] = [];
+    let sparkleSprites: HTMLCanvasElement[] = [];
+
+    const rebuildSprites = () => {
+      cachedDark = isDarkTheme();
+      const pal = cachedDark ? DARK_HERO_PALETTE : LIGHT_HERO_PALETTE;
+      orbSprites = pal.map(createOrbSprite);
+      sparkleSprites = pal.map(createSparkleSprite);
+    };
+
+    const starParticles: StarCloudParticle[] = [];
+    const heroAmbient: HeroAmbientOrb[] = [];
+
+    const initHeroParticles = () => {
+      starParticles.length = 0;
+      heroAmbient.length = 0;
+
+      const isSmall = Math.min(width, height) < 640;
+      const count = isSmall ? 185 : 280;
+
+      for (let i = 0; i < count; i++) {
+        const pt = sampleStarPoint3D();
+        const isSparkle = Math.random() < 0.2;
+        const colorIdx = Math.floor(Math.random() * 4);
+        const edgeFade = 1 - Math.pow(pt.edge, 3) * 0.25;
+
+        starParticles.push({
+          nx: pt.nx,
+          ny: pt.ny,
+          nz: pt.nz,
+          ox: 0,
+          oy: 0,
+          vx: 0,
+          vy: 0,
+          baseSize: (isSparkle ? 15 + Math.random() * 14 : 9 + Math.random() * 15) * edgeFade,
+          baseAlpha: (isSparkle ? 0.44 + Math.random() * 0.28 : 0.36 + Math.random() * 0.3) * edgeFade,
+          colorIdx,
+          isSparkle,
+          phase: Math.random() * Math.PI * 2,
+          driftSpeed: 0.35 + Math.random() * 0.5,
+          driftAmp: 2 + Math.random() * 4,
+        });
+      }
+
+      // Scattered circular particles drifting softly around the hero
+      const ambientCount = isSmall ? 55 : 105;
+      for (let i = 0; i < ambientCount; i++) {
+        heroAmbient.push({
+          x: Math.random(),
+          y: Math.random(),
+          size: Math.random() < 0.22 ? 9 + Math.random() * 10 : 4.5 + Math.random() * 8.5,
+          alpha: 0.14 + Math.random() * 0.24,
+          colorIdx: Math.floor(Math.random() * 4),
+          isSparkle: Math.random() < 0.22,
+          phase: Math.random() * Math.PI * 2,
+          driftX: (Math.random() - 0.5) * 0.00018,
+          driftY: (Math.random() - 0.5) * 0.00018,
+        });
+      }
     };
 
     const resize = () => {
@@ -189,89 +275,37 @@ export function ParticleCanvas({ variant, className = '' }: ParticleCanvasProps)
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Large 3D star placed cleanly between HARSHITA text (left) and portrait photo (right)
+      const isDesktop = width >= 1024;
+      centerX = isDesktop ? width * 0.535 : width * 0.5;
+      centerY = isDesktop ? height * 0.5 : height * 0.55;
+      starRadius = isDesktop
+        ? Math.min(width * 0.26, height * 0.46)
+        : Math.min(width, height) * 0.38;
+
+      if (variant === 'hero' && starParticles.length === 0) {
+        initHeroParticles();
+      }
     };
 
+    if (variant === 'hero') {
+      rebuildSprites();
+    }
     resize();
 
-    // Soft light-colored star particles for Hero (pale sky, soft pearl, pastel lavender, warm soft gold)
-    const heroLightColorsDark = ['#E0F2FE', '#BAE6FD', '#FDE68A', '#DDD6FE', '#FEF3C7', '#A5F3FC'];
-    const heroLightColorsLight = ['#38BDF8', '#60A5FA', '#FBBF24', '#A78BFA', '#7DD3FC', '#F59E0B'];
-
-    // Crisp visible palettes for sections
-    const sectionPaletteDark = ['#38BDF8', '#7DD3FC', '#A78BFA', '#FBBF24', '#34D399'];
-    const sectionPaletteLight = ['#0284C7', '#2563EB', '#6366F1', '#D97706', '#059669'];
-
-    const heroParticles: MorphStarParticle[] = [];
-    if (variant === 'hero') {
-      const starPoints = build3DStarGeometryPoints();
-      const isCompact = (width || 1200) < 768;
-      const starParticles = isCompact ? starPoints.filter((_, i) => i % 2 === 0) : starPoints;
-
-      for (let i = 0; i < starParticles.length; i++) {
-        const sp = starParticles[i];
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        const cloudR = 1.1 + Math.random() * 1.1;
-        heroParticles.push({
-          starNorm: sp,
-          cloudNorm: {
-            x: Math.sin(phi) * Math.cos(theta) * cloudR * 1.15,
-            y: Math.sin(phi) * Math.sin(theta) * cloudR * 0.9,
-            z: Math.cos(phi) * cloudR * 0.85,
-          },
-          dx: 0,
-          dy: 0,
-          dz: 0,
-          vx: 0,
-          vy: 0,
-          vz: 0,
-          floatPhase: Math.random() * Math.PI * 2,
-          floatSpeed: 0.015 + Math.random() * 0.016,
-          floatAmp: 2.4 + Math.random() * 4.5,
-          radius: 1.8 + Math.random() * 2.0,
-          baseAlpha: 0.72 + Math.random() * 0.28,
-          twinklePhase: Math.random() * Math.PI * 2,
-          twinkleSpeed: 0.025 + Math.random() * 0.03,
-          colorIndex: i,
-          isAmbientDust: false,
-        });
-      }
-
-      const dustCount = isCompact ? 24 : 42;
-      for (let i = 0; i < dustCount; i++) {
-        const rx = (Math.random() - 0.5) * 4.6;
-        const ry = (Math.random() - 0.5) * 2.8;
-        const rz = (Math.random() - 0.5) * 1.6;
-        heroParticles.push({
-          starNorm: { x: rx, y: ry, z: rz },
-          cloudNorm: { x: rx, y: ry, z: rz },
-          dx: 0,
-          dy: 0,
-          dz: 0,
-          vx: 0,
-          vy: 0,
-          vz: 0,
-          floatPhase: Math.random() * Math.PI * 2,
-          floatSpeed: 0.009 + Math.random() * 0.012,
-          floatAmp: 7 + Math.random() * 12,
-          radius: 1.4 + Math.random() * 1.9,
-          baseAlpha: 0.36 + Math.random() * 0.32,
-          twinklePhase: Math.random() * Math.PI * 2,
-          twinkleSpeed: 0.015 + Math.random() * 0.025,
-          colorIndex: i + 1,
-          isAmbientDust: true,
-        });
-      }
-    }
+    // Soft pastel palettes for section ambient particles (light, airy, subtle borders)
+    const sectionPaletteDark = ['#93C5FD', '#BAE6FD', '#C4B5FD', '#FDE68A', '#A7F3D0'];
+    const sectionPaletteLight = ['#60A5FA', '#7DD3FC', '#818CF8', '#FBBF24', '#34D399'];
 
     const ambientCountMap: Record<Exclude<ParticleVariant, 'hero'>, number> = {
-      diamonds: 44,
-      trails: 34,
-      sparkles: 42,
-      hexagons: 38,
-      orbits: 26,
-      triangles: 36,
-      bokeh: 28,
+      diamonds: 36,
+      trails: 28,
+      sparkles: 38,
+      hexagons: 32,
+      orbits: 22,
+      triangles: 30,
+      bokeh: 26,
     };
 
     const ambientItems: AmbientParticle[] =
@@ -279,33 +313,30 @@ export function ParticleCanvas({ variant, className = '' }: ParticleCanvasProps)
         ? Array.from({ length: ambientCountMap[variant] }, () => ({
             x: Math.random() * (width || 1200),
             y: Math.random() * (height || 700),
-            vx: (Math.random() - 0.5) * 0.36,
+            vx: (Math.random() - 0.5) * 0.3,
             vy:
               variant === 'trails'
-                ? 0.75 + Math.random() * 0.85
-                : (Math.random() - 0.5) * 0.34,
-            r: variant === 'bokeh' ? 14 + Math.random() * 22 : 7 + Math.random() * 11,
-            alpha: variant === 'bokeh' ? 0.22 + Math.random() * 0.22 : 0.42 + Math.random() * 0.34,
+                ? 0.55 + Math.random() * 0.65
+                : (Math.random() - 0.5) * 0.28,
+            r: variant === 'bokeh' ? 16 + Math.random() * 24 : 6 + Math.random() * 9.5,
+            alpha: variant === 'bokeh' ? 0.16 + Math.random() * 0.16 : 0.22 + Math.random() * 0.2,
             rot: Math.random() * Math.PI * 2,
-            rotSpeed: (Math.random() - 0.5) * 0.014,
+            rotSpeed: (Math.random() - 0.5) * 0.01,
             phase: Math.random() * Math.PI * 2,
           }))
         : [];
 
-    const onPointerMove = (e: PointerEvent) => {
+    const setPointer = (clientX: number, clientY: number) => {
       if (variant !== 'hero') return;
       const rect = canvas.getBoundingClientRect();
-      pointer.x = e.clientX - rect.left;
-      pointer.y = e.clientY - rect.top;
-      pointer.normX = (pointer.x / Math.max(1, width) - 0.5) * 2;
-      pointer.normY = (pointer.y / Math.max(1, height) - 0.5) * 2;
-      pointer.active = true;
+      pointer.x = clientX - rect.left;
+      pointer.y = clientY - rect.top;
+      pointer.active = pointer.y >= 0 && pointer.y <= height && pointer.x >= 0 && pointer.x <= width;
     };
 
+    const onPointerMove = (e: PointerEvent) => setPointer(e.clientX, e.clientY);
     const onPointerLeave = () => {
       pointer.active = false;
-      pointer.normX = 0;
-      pointer.normY = 0;
     };
 
     const parent = canvas.parentElement;
@@ -314,91 +345,104 @@ export function ParticleCanvas({ variant, className = '' }: ParticleCanvasProps)
       parent.addEventListener('pointerleave', onPointerLeave);
     }
 
+    // Watch theme toggle so Hero sprites immediately update when Light/Dark switches
+    const themeMeta = document.querySelector('meta[name="color-scheme"]');
+    const themeObserver =
+      variant === 'hero' && themeMeta
+        ? new MutationObserver(() => rebuildSprites())
+        : null;
+    if (themeObserver && themeMeta) {
+      themeObserver.observe(themeMeta, { attributes: true, attributeFilter: ['content'] });
+    }
+
     window.addEventListener('resize', resize);
 
     const drawAmbientShape = (item: AmbientParticle, index: number, dark: boolean) => {
       const palette = dark ? sectionPaletteDark : sectionPaletteLight;
       const color = palette[index % palette.length];
-      const pulse = 0.8 + 0.2 * Math.sin(item.phase);
+      const pulse = 0.84 + 0.16 * Math.sin(item.phase);
+
+      // Gentle airy opacity so particles stay visible while text reads effortlessly
+      const fillAlpha = (dark ? item.alpha : item.alpha * 0.82) * pulse;
+      const borderAlpha = fillAlpha * 0.42;
 
       ctx.save();
-      ctx.globalAlpha = (dark ? item.alpha : item.alpha * 0.88) * pulse;
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
 
       if (variant === 'diamonds') {
         ctx.translate(item.x, item.y);
         ctx.rotate(Math.PI / 4 + item.rot);
-        ctx.lineWidth = 1.6;
-        if (index % 2 === 0) {
-          ctx.strokeRect(-item.r / 2, -item.r / 2, item.r, item.r);
-          ctx.globalAlpha *= 0.25;
-          ctx.fillRect(-item.r / 3, -item.r / 3, (item.r * 2) / 3, (item.r * 2) / 3);
-        } else {
-          ctx.globalAlpha *= 0.55;
-          ctx.fillRect(-item.r / 2.2, -item.r / 2.2, item.r / 1.1, item.r / 1.1);
-        }
+        ctx.lineWidth = 0.75;
+        ctx.globalAlpha = fillAlpha * 0.45;
+        ctx.fillRect(-item.r / 2, -item.r / 2, item.r, item.r);
+        ctx.globalAlpha = borderAlpha;
+        ctx.strokeRect(-item.r / 2, -item.r / 2, item.r, item.r);
       } else if (variant === 'trails') {
-        const len = 54;
+        const len = 46;
         const grad = ctx.createLinearGradient(item.x, item.y - len, item.x, item.y);
         grad.addColorStop(0, 'transparent');
         grad.addColorStop(1, color);
+        ctx.globalAlpha = fillAlpha * 0.9;
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(item.x, item.y - len);
         ctx.lineTo(item.x, item.y);
         ctx.stroke();
         ctx.beginPath();
-        ctx.arc(item.x, item.y, 2.8, 0, Math.PI * 2);
+        ctx.arc(item.x, item.y, 2.1, 0, Math.PI * 2);
         ctx.fill();
       } else if (variant === 'sparkles') {
-        const outer = item.r * 0.62;
+        ctx.globalAlpha = fillAlpha * 0.95;
+        const outer = item.r * 0.58;
         drawFourPointSparkle(ctx, item.x, item.y, outer, outer * 0.28, item.rot);
       } else if (variant === 'hexagons') {
         ctx.translate(item.x, item.y);
         ctx.rotate(item.rot);
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 0.75;
         ctx.beginPath();
         for (let a = 0; a < 6; a++) {
           const angle = (Math.PI / 3) * a;
-          const px = Math.cos(angle) * item.r * 0.78;
-          const py = Math.sin(angle) * item.r * 0.78;
+          const px = Math.cos(angle) * item.r * 0.76;
+          const py = Math.sin(angle) * item.r * 0.76;
           if (a === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
         ctx.closePath();
-        ctx.stroke();
-        ctx.globalAlpha *= 0.22;
+        ctx.globalAlpha = fillAlpha * 0.35;
         ctx.fill();
+        ctx.globalAlpha = borderAlpha;
+        ctx.stroke();
       } else if (variant === 'orbits') {
-        const orbitR = item.r * 1.35;
-        ctx.lineWidth = 1.4;
+        const orbitR = item.r * 1.3;
+        ctx.lineWidth = 0.75;
+        ctx.globalAlpha = borderAlpha;
         ctx.beginPath();
         ctx.arc(item.x, item.y, orbitR, 0, Math.PI * 2);
         ctx.stroke();
-        // Orbiting satellite dot
         const satX = item.x + Math.cos(item.rot * 2) * orbitR;
         const satY = item.y + Math.sin(item.rot * 2) * orbitR;
+        ctx.globalAlpha = fillAlpha * 1.1;
         ctx.beginPath();
-        ctx.arc(satX, satY, 2.6, 0, Math.PI * 2);
+        ctx.arc(satX, satY, 2.2, 0, Math.PI * 2);
         ctx.fill();
       } else if (variant === 'triangles') {
         ctx.translate(item.x, item.y);
         ctx.rotate(item.rot);
-        ctx.lineWidth = 1.6;
-        const s = item.r * 0.8;
+        ctx.lineWidth = 0.75;
+        const s = item.r * 0.78;
         ctx.beginPath();
         ctx.moveTo(0, -s);
         ctx.lineTo(s * 0.866, s * 0.5);
         ctx.lineTo(-s * 0.866, s * 0.5);
         ctx.closePath();
+        ctx.globalAlpha = fillAlpha * 0.36;
+        ctx.fill();
+        ctx.globalAlpha = borderAlpha;
         ctx.stroke();
-        if (index % 2 === 0) {
-          ctx.globalAlpha *= 0.28;
-          ctx.fill();
-        }
       } else if (variant === 'bokeh') {
+        ctx.globalAlpha = fillAlpha;
         const grad = ctx.createRadialGradient(item.x, item.y, 0, item.x, item.y, item.r);
         grad.addColorStop(0, color);
         grad.addColorStop(1, 'transparent');
@@ -411,168 +455,178 @@ export function ParticleCanvas({ variant, className = '' }: ParticleCanvasProps)
       ctx.restore();
     };
 
-    const renderFrame = () => {
+    const renderFrame = (now: number) => {
       if (!width || !height || !inViewport) return;
+
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+      const dtNorm = dt * 60;
+      lastFrame = now;
+      if (!reducedMotion) {
+        time += dt;
+      }
+
       ctx.clearRect(0, 0, width, height);
       const dark = isDarkTheme();
 
       if (variant === 'hero') {
-        const palette = dark ? heroLightColorsDark : heroLightColorsLight;
-        if (!reducedMotion) {
-          elapsed += 0.016;
-        }
+        if (dark !== cachedDark) rebuildSprites();
 
-        const isDesktop = width >= 1024;
-        // Center the 3D star squarely in the open corridor BETWEEN left text and right portrait
-        const anchorX = isDesktop ? width * 0.555 : width * 0.5;
-        const anchorY = isDesktop ? height * 0.49 : height * 0.56;
-        const starScale = isDesktop
-          ? Math.min(width * 0.115, height * 0.26, 148)
-          : Math.min(width * 0.26, height * 0.21, 120);
-        const focalLength = 520;
-
-        const targetTiltX = pointer.active ? pointer.normX * 24 : 0;
-        const targetTiltY = pointer.active ? pointer.normY * 18 : 0;
-        cameraTilt.x += (targetTiltX - cameraTilt.x) * 0.055;
-        cameraTilt.y += (targetTiltY - cameraTilt.y) * 0.055;
-
-        const intro = reducedMotion ? 1 : Math.min(1, elapsed / 1.9);
-        const cycle = reducedMotion ? 1 : 0.9 + 0.1 * Math.cos(elapsed * 0.45);
-        const morphFactor = easeInOutCubic(intro) * cycle;
-
-        const rotY = reducedMotion ? 0.35 : elapsed * 0.38 + cameraTilt.x * 0.008;
-        const rotX = reducedMotion ? 0.22 : Math.sin(elapsed * 0.28) * 0.3 - cameraTilt.y * 0.008;
-        const rotZ = reducedMotion ? 0.08 : Math.sin(elapsed * 0.2) * 0.14;
-
-        const projected: Array<{
-          p: MorphStarParticle;
-          sx: number;
-          sy: number;
-          zDepth: number;
-          persp: number;
-        }> = [];
-
-        for (let i = 0; i < heroParticles.length; i++) {
-          const p = heroParticles[i];
-
+        // 1. Scattered ambient circular orbs & sparkles across the hero
+        const ambientDim = dark ? 0.88 : 0.65;
+        for (let i = 0; i < heroAmbient.length; i++) {
+          const a = heroAmbient[i];
           if (!reducedMotion) {
-            p.floatPhase += p.floatSpeed;
-            p.twinklePhase += p.twinkleSpeed;
+            a.x = (a.x + a.driftX * dtNorm + 1) % 1;
+            a.y = (a.y + a.driftY * dtNorm + 1) % 1;
           }
+          const twinkle = 0.7 + 0.3 * Math.sin(time * 0.9 + a.phase);
+          ctx.globalAlpha = a.alpha * twinkle * ambientDim;
+          const sprite = a.isSparkle ? sparkleSprites[a.colorIdx] : orbSprites[a.colorIdx];
+          if (sprite) {
+            ctx.drawImage(sprite, a.x * width - a.size / 2, a.y * height - a.size / 2, a.size, a.size);
+          }
+        }
+        ctx.globalAlpha = 1;
 
-          const blended: Vec3 = p.isAmbientDust
-            ? p.cloudNorm
-            : {
-                x: p.cloudNorm.x + (p.starNorm.x - p.cloudNorm.x) * morphFactor,
-                y: p.cloudNorm.y + (p.starNorm.y - p.cloudNorm.y) * morphFactor,
-                z: p.cloudNorm.z + (p.starNorm.z - p.cloudNorm.z) * morphFactor,
-              };
+        // 2. Large, softly faded 3D rotating star formation
+        const rotY = reducedMotion ? 0.32 : Math.sin(time * 0.22) * 0.34 + time * 0.08;
+        const rotX = reducedMotion ? 0.14 : Math.sin(time * 0.17) * 0.18;
+        const breath = reducedMotion ? 1 : 1 + Math.sin(time * 0.62) * 0.03;
+        const floatY = reducedMotion ? 0 : Math.sin(time * 0.48) * 6;
 
-          const rotated = p.isAmbientDust
-            ? rotate3D(blended, rotX * 0.35, rotY * 0.22, rotZ * 0.2)
-            : rotate3D(blended, rotX, rotY, rotZ);
+        const cosY = Math.cos(rotY);
+        const sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX);
+        const sinX = Math.sin(rotX);
 
-          const floatX = Math.cos(p.floatPhase) * p.floatAmp;
-          const floatY = Math.sin(p.floatPhase * 0.85) * p.floatAmp;
-          const floatZ = Math.sin(p.floatPhase * 0.6) * (p.floatAmp * 0.75);
+        const fov = 900;
+        const radius = starRadius * breath;
+        const damping = Math.pow(0.89, dtNorm);
 
-          const targetWorldX = rotated.x * starScale + floatX;
-          const targetWorldY = rotated.y * starScale + floatY;
-          const targetWorldZ = rotated.z * starScale + floatZ;
+        const projected = new Array<{
+          x: number;
+          y: number;
+          z: number;
+          size: number;
+          alpha: number;
+          sprite: HTMLCanvasElement;
+        }>(starParticles.length);
 
-          const worldZ = targetWorldZ + p.dz;
-          const persp = focalLength / (focalLength + Math.max(-220, worldZ) + 280);
-          const preSx = anchorX + (targetWorldX + p.dx - cameraTilt.x * (1 - persp * 0.5)) * persp;
-          const preSy = anchorY + (targetWorldY + p.dy - cameraTilt.y * (1 - persp * 0.5)) * persp;
+        for (let i = 0; i < starParticles.length; i++) {
+          const p = starParticles[i];
+          const w = reducedMotion
+            ? 0
+            : Math.sin(time * p.driftSpeed + p.phase) * (p.driftAmp / Math.max(radius, 1));
+          const x0 = p.nx + w * 0.3;
+          const y0 =
+            p.ny +
+            (reducedMotion
+              ? 0
+              : Math.cos(time * p.driftSpeed * 0.78 + p.phase) *
+                (p.driftAmp / Math.max(radius, 1)) *
+                0.3);
+          const z0 = p.nz;
+
+          const x1 = x0 * cosY - z0 * sinY;
+          const z1 = x0 * sinY + z0 * cosY;
+          const y2 = y0 * cosX - z1 * sinX;
+          const z2 = y0 * sinX + z1 * cosX;
+
+          const persp = fov / (fov + (z2 + 2.4) * radius * 0.46);
+          const homeX = centerX + x1 * radius * persp;
+          const homeY = centerY + floatY + y2 * radius * persp;
+
+          const curX = homeX + p.ox;
+          const curY = homeY + p.oy;
 
           if (!reducedMotion && pointer.active) {
-            const diffX = preSx - pointer.x;
-            const diffY = preSy - pointer.y;
-            const dist = Math.hypot(diffX, diffY);
-            const scatterRadius = isDesktop ? 135 : 95;
-
-            if (dist > 0.001 && dist < scatterRadius) {
-              const force = Math.pow((scatterRadius - dist) / scatterRadius, 1.45);
-              const nx = diffX / dist;
-              const ny = diffY / dist;
-              p.vx += (nx * 4.2 - ny * 1.0) * force;
-              p.vy += (ny * 4.2 + nx * 1.0) * force;
-              p.vz += (p.colorIndex % 2 === 0 ? -1 : 1) * 3.4 * force;
+            const dx = curX - pointer.x;
+            const dy = curY - pointer.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < pointer.radius * pointer.radius && distSq > 0.001) {
+              const dist = Math.sqrt(distSq);
+              const f = Math.pow(1 - dist / pointer.radius, 2) * 3.1 * dtNorm;
+              p.vx += (dx / dist) * f;
+              p.vy += (dy / dist) * f;
             }
           }
 
           if (!reducedMotion) {
-            p.vx += -p.dx * 0.038;
-            p.vy += -p.dy * 0.038;
-            p.vz += -p.dz * 0.038;
-            p.vx *= 0.88;
-            p.vy *= 0.88;
-            p.vz *= 0.88;
-            p.dx += p.vx;
-            p.dy += p.vy;
-            p.dz += p.vz;
+            p.vx += -p.ox * 0.019 * dtNorm;
+            p.vy += -p.oy * 0.019 * dtNorm;
+            p.vx *= damping;
+            p.vy *= damping;
+            p.ox += p.vx * dtNorm;
+            p.oy += p.vy * dtNorm;
           }
 
-          const finalX = targetWorldX + p.dx;
-          const finalY = targetWorldY + p.dy;
-          const finalZ = targetWorldZ + p.dz;
-          const finalPersp = focalLength / (focalLength + Math.max(-220, finalZ) + 280);
-
-          const sx = anchorX + finalX * finalPersp - cameraTilt.x * (1 - finalPersp * 0.5);
-          const sy = anchorY + finalY * finalPersp - cameraTilt.y * (1 - finalPersp * 0.5);
-
-          if (sx > -30 && sx < width + 30 && sy > -30 && sy < height + 30) {
-            projected.push({ p, sx, sy, zDepth: finalZ, persp: finalPersp });
-          }
-        }
-
-        projected.sort((a, b) => a.zDepth - b.zDepth);
-
-        const themeAlphaScale = dark ? 1 : 0.92;
-        const viewportAlphaScale = isDesktop ? 1 : 0.78;
-
-        for (let i = 0; i < projected.length; i++) {
-          const { p, sx, sy, persp } = projected[i];
-          const color = palette[p.colorIndex % palette.length];
-          const twinkle = 0.8 + 0.2 * Math.sin(p.twinklePhase);
-          const depthOpacity = Math.min(1, Math.max(0.38, persp * 1.18));
-
-          const leftReadabilityFade =
-            isDesktop && sx < width * 0.36
-              ? Math.max(0.28, sx / (width * 0.36))
+          const finalX = homeX + p.ox;
+          const finalY = homeY + p.oy;
+          const textReadabilityFade =
+            width >= 1024 && finalX < width * 0.34
+              ? Math.max(0.32, finalX / (width * 0.34))
               : 1;
 
-          const r = Math.max(1.3, p.radius * persp * 1.24);
-          const alpha =
-            p.baseAlpha * depthOpacity * twinkle * themeAlphaScale * viewportAlphaScale * leftReadabilityFade;
-
-          ctx.save();
-          ctx.fillStyle = color;
-
-          // Soft luminous circular halo
-          ctx.globalAlpha = alpha * 0.32;
-          ctx.beginPath();
-          ctx.arc(sx, sy, r * 2.6, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Smooth soft-colored circular particle
-          ctx.globalAlpha = alpha;
-          ctx.beginPath();
-          ctx.arc(sx, sy, r, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (r > 1.7 && !p.isAmbientDust) {
-            ctx.globalAlpha = alpha * 0.72;
-            ctx.fillStyle = '#FFFFFF';
-            ctx.beginPath();
-            ctx.arc(sx, sy, r * 0.45, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          ctx.restore();
+          projected[i] = {
+            x: finalX,
+            y: finalY,
+            z: z2,
+            size: Math.max(p.isSparkle ? 10 : 5.5, p.baseSize * persp * 1.2 * (radius / 320)),
+            alpha:
+              Math.max(
+                0.1,
+                Math.min(0.76, p.baseAlpha * (0.48 + 0.62 * Math.max(0, Math.min(1, 0.55 - z2))))
+              ) * textReadabilityFade,
+            sprite: p.isSparkle ? sparkleSprites[p.colorIdx] : orbSprites[p.colorIdx],
+          };
         }
+
+        projected.sort((a, b) => b.z - a.z);
+
+        // Very faint soft constellation lines inside the 3D star
+        const lineRgb = dark ? '180, 197, 228' : '74, 100, 145';
+        const maxDist = Math.max(44, Math.min(72, radius * 0.2));
+        const maxDistSq = maxDist * maxDist;
+        ctx.lineWidth = 0.65;
+        for (let i = 0; i < projected.length; i++) {
+          const a = projected[i];
+          let links = 0;
+          for (let j = i + 1; j < projected.length && links < 3; j++) {
+            const b = projected[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const dSq = dx * dx + dy * dy;
+            if (dSq < maxDistSq) {
+              const alpha = (1 - Math.sqrt(dSq) / maxDist) * 0.085;
+              if (alpha > 0.01) {
+                ctx.strokeStyle = `rgba(${lineRgb}, ${alpha.toFixed(3)})`;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+                links++;
+              }
+            }
+          }
+        }
+
+        // Draw faded circular orbs & soft 4-point sparkles
+        const starFade = dark ? 0.78 : 0.66;
+        for (let i = 0; i < projected.length; i++) {
+          const item = projected[i];
+          if (!item.sprite) continue;
+          ctx.globalAlpha = item.alpha * starFade;
+          ctx.drawImage(
+            item.sprite,
+            item.x - item.size / 2,
+            item.y - item.size / 2,
+            item.size,
+            item.size
+          );
+        }
+        ctx.globalAlpha = 1;
       } else {
-        // Subtle diamond-to-diamond filaments in Projects for extra distinctiveness
+        // Subtle diamond filaments in Projects (very light & thin)
         if (variant === 'diamonds') {
           const palette = dark ? sectionPaletteDark : sectionPaletteLight;
           for (let i = 0; i < ambientItems.length; i++) {
@@ -580,11 +634,11 @@ export function ParticleCanvas({ variant, className = '' }: ParticleCanvasProps)
             for (let j = i + 1; j < ambientItems.length; j++) {
               const b = ambientItems[j];
               const dist = Math.hypot(a.x - b.x, a.y - b.y);
-              if (dist < 130) {
+              if (dist < 120) {
                 ctx.save();
                 ctx.strokeStyle = palette[i % palette.length];
-                ctx.lineWidth = 0.85;
-                ctx.globalAlpha = (1 - dist / 130) * (dark ? 0.25 : 0.2);
+                ctx.lineWidth = 0.55;
+                ctx.globalAlpha = (1 - dist / 120) * (dark ? 0.14 : 0.11);
                 ctx.beginPath();
                 ctx.moveTo(a.x, a.y);
                 ctx.lineTo(b.x, b.y);
@@ -598,14 +652,14 @@ export function ParticleCanvas({ variant, className = '' }: ParticleCanvasProps)
         for (let i = 0; i < ambientItems.length; i++) {
           const a = ambientItems[i];
           if (!reducedMotion) {
-            a.x += a.vx;
-            a.y += a.vy;
-            a.rot += a.rotSpeed;
-            a.phase += 0.03;
+            a.x += a.vx * dtNorm;
+            a.y += a.vy * dtNorm;
+            a.rot += a.rotSpeed * dtNorm;
+            a.phase += 0.025 * dtNorm;
             if (a.x < -36) a.x = width + 36;
             if (a.x > width + 36) a.x = -36;
-            if (a.y < -60) a.y = height + 60;
-            if (a.y > height + 60) a.y = -60;
+            if (a.y < -56) a.y = height + 56;
+            if (a.y > height + 56) a.y = -56;
           }
           drawAmbientShape(a, i, dark);
         }
@@ -621,7 +675,10 @@ export function ParticleCanvas({ variant, className = '' }: ParticleCanvasProps)
         if (!entry || entry.isIntersecting === inViewport) return;
         inViewport = entry.isIntersecting;
         if (inViewport) {
-          if (!reducedMotion && !animationId) renderFrame();
+          lastFrame = performance.now();
+          if (!reducedMotion && !animationId) {
+            animationId = window.requestAnimationFrame(renderFrame);
+          }
         } else if (animationId) {
           window.cancelAnimationFrame(animationId);
           animationId = 0;
@@ -631,10 +688,11 @@ export function ParticleCanvas({ variant, className = '' }: ParticleCanvasProps)
     );
     visibilityObserver.observe(canvas.parentElement ?? canvas);
 
-    renderFrame();
+    animationId = window.requestAnimationFrame(renderFrame);
 
     return () => {
       visibilityObserver.disconnect();
+      themeObserver?.disconnect();
       window.cancelAnimationFrame(animationId);
       window.removeEventListener('resize', resize);
       if (variant === 'hero' && parent) {
