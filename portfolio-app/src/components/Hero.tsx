@@ -21,9 +21,9 @@ export function Hero({ onOpenResume }: HeroProps) {
       <ParticleCanvas variant="hero" />
 
       <div className="editorial-container relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 xl:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Editorial Identity Stack */}
-          <div className="lg:col-span-7 hero-text-shield animate-fade-slide min-w-0">
+          <div className="lg:col-span-6 hero-text-shield animate-fade-slide min-w-0">
             {/* Availability Pill */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 text-[11px] sm:text-xs font-medium text-[var(--accent-emerald)] mb-4 max-w-full">
               <span className="w-2 h-2 rounded-full bg-[var(--accent-emerald)] animate-pulse flex-shrink-0" />
@@ -124,9 +124,9 @@ export function Hero({ onOpenResume }: HeroProps) {
             </div>
           </div>
 
-          {/* Right: Slightly Curved, Borderless Rectangular Portrait Frame */}
-          <div className="lg:col-span-5 flex flex-col items-center justify-center lg:items-end animate-fade-slide">
-            <div className="relative w-full max-w-[280px] sm:max-w-[330px] lg:max-w-[375px] xl:max-w-[410px] flex flex-col items-center">
+          {/* Right: Slightly Curved, Borderless Rectangular Portrait Frame (with open middle corridor for 3D star) */}
+          <div className="lg:col-span-6 flex flex-col items-center justify-center lg:items-end animate-fade-slide">
+            <div className="relative w-full max-w-[270px] sm:max-w-[310px] lg:max-w-[340px] xl:max-w-[375px] flex flex-col items-center">
               <div
                 aria-hidden="true"
                 className="absolute -inset-4 bg-gradient-to-tr from-sky-500/20 via-indigo-500/12 to-amber-400/22 blur-3xl pointer-events-none"

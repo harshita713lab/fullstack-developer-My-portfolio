@@ -153,14 +153,6 @@
   .hero-text-shield {
     position: relative;
   }
-  .hero-text-shield::before {
-    content: '';
-    position: absolute;
-    inset: -1.5rem -2.5rem;
-    background: var(--hero-shield);
-    pointer-events: none;
-    z-index: -1;
-  }
 
   .card-tone-a {
     background-color: var(--card-tone-a);

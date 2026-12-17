@@ -318,7 +318,9 @@ Real-time private room chat application migrated to React and Firebase Realtime 
       badgeLabel: 'Published Research • GETSE-2026',
       techTags: ['Post-Quantum Crypto', 'Blockchain Security', 'Research Paper'],
       highlights: [
-        'Co-authored paper with Dr. Monika Sharma (lead author) and Nandini Kumari; presented at the National Conference GETSE-2026 and published in a peer-reviewed book volume',
+        'Co-authored paper with Dr. Monika Sharma (lead author) and Nandini Kumari.',
+        'Presented research findings at the National Conference GETSE-2026.',
+        'Published in a peer-reviewed academic book volume.',
       ],
     },
     {
@@ -329,7 +331,8 @@ Real-time private room chat application migrated to React and Firebase Realtime 
       badgeLabel: 'Open Source • PR Merged/Submitted',
       techTags: ['Unit Testing', 'Edge Cases', 'Multilingual QA', 'Routing'],
       highlights: [
-        'Contributed unit, edge-case, and multilingual resilience tests (PR #9) along with a routing fallback fix to prevent unhandled request failures',
+        'Added unit, edge-case, and multilingual resilience tests in PR #9.',
+        'Implemented a routing fallback fix to prevent unhandled request failures.',
       ],
     },
     {
@@ -341,7 +344,8 @@ Real-time private room chat application migrated to React and Firebase Realtime 
       techTags: ['Gemini API', 'Safety Guardrails', 'Jupyter / Python'],
       proofUrl: 'https://github.com/google-gemini/cookbook',
       highlights: [
-        'Submitted a safety guardrails notebook pull request demonstrating practical guardrails and safe prompt/response workflows for Gemini developers',
+        'Submitted a safety guardrails notebook pull request to Google Gemini Cookbook.',
+        'Demonstrated practical safety checks and prompt/response validation workflows.',
       ],
     },
   ],

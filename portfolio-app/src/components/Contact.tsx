@@ -102,7 +102,7 @@ export function Contact() {
 
   return (
     <section id="contact" className="section-tone-b py-16 sm:py-22">
-      <ParticleCanvas variant="orbits" />
+      <ParticleCanvas variant="bokeh" />
 
       <div className="editorial-container relative z-10">
         {/* Full-Width Section Header */}

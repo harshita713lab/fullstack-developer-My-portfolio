@@ -8,7 +8,7 @@ export function OpenSource() {
 
   return (
     <section id="opensource" className="section-tone-b py-16 sm:py-22">
-      <ParticleCanvas variant="diamonds" />
+      <ParticleCanvas variant="sparkles" />
 
       <div className="editorial-container relative z-10">
         <div className="mb-10">
@@ -22,7 +22,7 @@ export function OpenSource() {
           </p>
         </div>
 
-        {/* Balanced 3-Column Feature Cards with Top Accent Strips */}
+        {/* Clean 3-Column Feature Cards (No Nested Inner Cards — Bullet Points Directly Inside) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           {items.map((item, idx) => {
             const isResearch = item.category === 'research';
@@ -39,6 +39,10 @@ export function OpenSource() {
             const iconBgClass = isResearch
               ? 'bg-amber-500/12 border-amber-500/30 text-[var(--accent-amber)]'
               : 'bg-sky-500/12 border-sky-500/30 text-[var(--accent-cyan)]';
+
+            const bulletClass = isResearch
+              ? 'bg-[var(--accent-amber)]'
+              : 'bg-[var(--accent-cyan)]';
 
             return (
               <article
@@ -87,29 +91,28 @@ export function OpenSource() {
                       {item.organization}
                     </p>
 
-                    {/* Highlight Box */}
-                    <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4 mb-4">
-                      <ul className="space-y-2" role="list">
-                        {item.highlights.map((highlight, hIdx) => (
-                          <li
-                            key={hIdx}
-                            className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed"
-                          >
-                            {highlight}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    {/* Clean Bullet Points Directly on Card Body (No Inner Box) */}
+                    <ul className="space-y-2.5 mb-2" role="list">
+                      {item.highlights.map((highlight, hIdx) => (
+                        <li
+                          key={hIdx}
+                          className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed"
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0 ${bulletClass}`} />
+                          <span>{highlight}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
 
                 {/* Card Footer: Tags & Proof Link */}
-                <div className="px-6 py-4 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2 bg-[var(--surface-subtle)]">
+                <div className="px-6 py-4 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap gap-1.5">
                     {item.techTags?.map((tag) => (
                       <span
                         key={tag}
-                        className="font-mono-code text-[10px] px-2 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-tone-a)] text-[var(--text-secondary)]"
+                        className="font-mono-code text-[10px] px-2 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]"
                       >
                         {tag}
                       </span>

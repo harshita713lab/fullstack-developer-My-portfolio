@@ -7,7 +7,7 @@ export function Education() {
 
   return (
     <section id="education" className="section-tone-a py-16 sm:py-22">
-      <ParticleCanvas variant="hexagons" />
+      <ParticleCanvas variant="triangles" />
 
       <div className="editorial-container relative z-10">
         <div className="mb-10">
