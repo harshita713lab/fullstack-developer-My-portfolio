@@ -80,6 +80,7 @@ export interface Certificate {
   credentialId: string;
   impactTag: string;
   description: string;
+  skills: string[];
   fileUrl: string;
   fileType: 'image' | 'pdf';
 }

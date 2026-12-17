@@ -6,70 +6,35 @@ const certificateAssets = import.meta.glob('../assets/certificates/*', {
   import: 'default',
 }) as Record<string, string>;
 
-const resumeAssets = import.meta.glob('../assets/Resume/*.{pdf,PDF}', {
+const resumeFolderAssets = import.meta.glob('../assets/Resume/*.{pdf,PDF}', {
   eager: true,
   query: '?url',
   import: 'default',
 }) as Record<string, string>;
 
-const resolvedResume = Object.entries(resumeAssets)[0]?.[1] ?? '';
+const rootAssetResumes = import.meta.glob('../assets/*[Rr]esume*.{pdf,PDF}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+const resolvedResume =
+  Object.entries(resumeFolderAssets)[0]?.[1] ??
+  Object.entries(rootAssetResumes)[0]?.[1] ??
+  '';
 
 type CertificateDetails = Omit<Certificate, 'fileUrl' | 'fileType'>;
 
 const certificateDetails: Record<string, CertificateDetails> = {
-  'DeoliteCertificateDataAnalyst.jpeg': {
-    title: 'Deloitte Data Analytics Job Simulation',
-    issuer: 'Deloitte via Forage',
-    issueDate: 'Sep 2025',
-    credentialId: '68d21acf2f786faf492dcbe0',
-    impactTag: 'Data & Forensics',
-    description:
-      'Completed practical tasks in data analysis and forensic technology. Builds skills in analytical investigation, interpreting evidence, and communicating data-led findings.',
-  },
-  'GenrativeArtificialInteligence.jpeg': {
-    title: 'Generative Artificial Intelligence',
-    issuer: 'IBM SkillsBuild',
-    issueDate: 'Dec 2026',
-    credentialId: 'PLAN-48EB3211A34F',
-    impactTag: 'Generative AI',
-    description:
-      'Covers generative AI concepts and how AI models create useful content. Develops familiarity with prompting, model capabilities, and responsible AI use.',
-  },
-  'GoogleCertificateForDataAnalyst.jpeg': {
-    title: 'Google Analytics Certification',
-    issuer: 'Google Digital Academy (Skillshop)',
-    issueDate: 'Oct 2025',
-    credentialId: '162614526',
-    impactTag: 'Product Analytics',
-    description:
-      'Covers measuring and interpreting website or app activity with Google Analytics. Builds skills in reading analytics reports and turning engagement data into decisions.',
-  },
-  'IBMGMdelForSD.jpeg': {
-    title: 'IBM Granite Models for Software Development',
-    issuer: 'IBM SkillsBuild',
-    issueDate: 'Dec 2026',
-    credentialId: 'ALM-COURSE_4058914',
-    impactTag: 'AI for Development',
-    description:
-      'Introduces IBM Granite models and their use in software development workflows. Builds skills in applying generative AI to coding tasks and evaluating model output.',
-  },
-  'K-HacksCertificate.jpeg': {
-    title: 'K! Hacks 3.0 — Idea Submission',
-    issuer: 'Anna University (AU), Chennai · Unstop',
-    issueDate: '2026',
-    credentialId: 'KHACKS-3.0',
-    impactTag: 'National Hackathon',
-    description:
-      'Recognizes participation in the K! Hacks 3.0 idea-submission track. Highlights early-stage problem framing, solution ideation, and communicating a project concept.',
-  },
   'Nasa-Certificate.jpeg': {
     title: '2026 NASA Space Apps Challenge — Galactic Problem Solver',
     issuer: 'NASA Space Apps Challenge',
     issueDate: 'Nov 2026',
     credentialId: 'NASA-SPACE-APPS-2026',
     impactTag: 'Global Hackathon',
+    skills: ['React', 'TypeScript', 'Satellite Telemetry UI', 'Sprint Delivery'],
     description:
-      'Recognizes outstanding participation addressing challenges on Earth and in space. Demonstrates collaborative problem-solving, innovation, and work on a global challenge.',
+      'Recognizes outstanding contribution during the global NASA Space Apps hackathon addressing Earth and space challenges. Highlights rapid 15-day frontend engineering, cross-team API integration, and satellite telemetry visualization on FlameGuard.',
   },
   'Research-certificate.jpeg': {
     title: 'GETSE-2026 Research Presentation — Post-Quantum Blockchain',
@@ -77,17 +42,69 @@ const certificateDetails: Record<string, CertificateDetails> = {
     issueDate: 'Apr 2026',
     credentialId: 'GETSE-2026',
     impactTag: 'Published Research',
+    skills: ['Post-Quantum Cryptography', 'Blockchain Security', 'Technical Writing'],
     description:
-      'Presented research on post-quantum blockchain challenges and solutions at GETSE-2026. Covers blockchain security, post-quantum considerations, and technical research communication.',
+      'Certifies formal research presentation on "Post-Quantum Blockchain Challenges and Solutions" at the GETSE-2026 National Conference. Covers quantum-resistant cryptographic threats, ledger architecture resilience, and peer-reviewed academic communication.',
   },
   'WhatsApp Image 2026-12-15 at 10.27.31 PM.jpeg': {
-    title: 'GETSE-2026 Research Presentation — Alternate Scan',
-    issuer: 'Rajasthan Technical University, Kota & GEC Baran',
-    issueDate: 'Apr 2026',
-    credentialId: 'GETSE-2026-ALT',
-    impactTag: 'Research Certificate',
+    title: 'Web Development Virtual Internship (4 Weeks)',
+    issuer: 'CodSoft (ISO 9001:2015 Certified)',
+    issueDate: 'Mar 2026',
+    credentialId: '8c7c4ee',
+    impactTag: 'Industry Internship',
+    skills: ['HTML5', 'CSS3', 'JavaScript', 'Responsive UI'],
     description:
-      'An additional scan of the GETSE-2026 research presentation certificate, included as a separate asset. It documents the post-quantum blockchain presentation and the same research communication skills.',
+      'Awarded for successfully completing a 4-week virtual internship in Web Development from Feb to Mar 2026. Demonstrates practical delivery of responsive landing pages, interactive UI components, and clean frontend fundamentals.',
+  },
+  'IBMGMdelForSD.jpeg': {
+    title: 'IBM Granite Models for Software Development',
+    issuer: 'IBM SkillsBuild',
+    issueDate: 'Dec 2026',
+    credentialId: 'ALM-COURSE_4058914',
+    impactTag: 'AI for Engineering',
+    skills: ['IBM Granite', 'AI Code Generation', 'Developer Workflows'],
+    description:
+      'Covers applying IBM Granite foundation models across practical software engineering and code-generation tasks. Builds hands-on proficiency in structured prompting, model output evaluation, and AI-assisted development workflows.',
+  },
+  'GenrativeArtificialInteligence.jpeg': {
+    title: 'Generative Artificial Intelligence',
+    issuer: 'IBM SkillsBuild',
+    issueDate: 'Dec 2026',
+    credentialId: 'PLAN-48EB3211A34F',
+    impactTag: 'Generative AI',
+    skills: ['Foundation Models', 'Prompt Engineering', 'Responsible AI'],
+    description:
+      'Explores core generative AI architectures, foundation model capabilities, and real-world content synthesis workflows. Strengthens skills in prompt design, practical LLM integration, and responsible AI governance.',
+  },
+  'GoogleCertificateForDataAnalyst.jpeg': {
+    title: 'Google Analytics Certification',
+    issuer: 'Google Digital Academy (Skillshop)',
+    issueDate: 'Oct 2025',
+    credentialId: '162614526',
+    impactTag: 'Product Analytics',
+    skills: ['GA4', 'Conversion Tracking', 'User Behavior Metrics'],
+    description:
+      'Validates mastery in configuring Google Analytics 4 properties, event measurement, and traffic attribution reporting. Builds practical capability in translating user-engagement telemetry into product and UI optimizations.',
+  },
+  'DeoliteCertificateDataAnalyst.jpeg': {
+    title: 'Deloitte Data Analytics Job Simulation',
+    issuer: 'Deloitte via Forage',
+    issueDate: 'Sep 2025',
+    credentialId: '68d21acf2f786faf492dcbe0',
+    impactTag: 'Data & Forensics',
+    skills: ['Data Analysis', 'Forensic Technology', 'Insight Reporting'],
+    description:
+      'Completed simulated enterprise client tasks spanning forensic data analysis and structured anomaly investigation. Sharpens analytical problem-solving, spreadsheet/data interpretation, and executive-ready reporting.',
+  },
+  'K-HacksCertificate.jpeg': {
+    title: 'K! Hacks 3.0 — Idea Submission',
+    issuer: 'Anna University (AU), Chennai · Unstop',
+    issueDate: '2026',
+    credentialId: 'KHACKS-3.0',
+    impactTag: 'National Hackathon',
+    skills: ['Problem Framing', 'System Ideation', 'Rapid Prototyping'],
+    description:
+      'Recognizes participation in the national K! Hacks 3.0 idea-submission track organized by Anna University, Chennai. Demonstrates structured problem framing, technical solution architecture, and competitive pitching.',
   },
 };
 
@@ -98,11 +115,12 @@ const certificates: Certificate[] = Object.entries(certificateAssets).map(([path
   const details = certificateDetails[fileName] ?? {
     title: fallbackTitle,
     issuer: 'Verified Credential',
-    issueDate: 'Date shown on certificate',
+    issueDate: 'Verified Asset',
     credentialId: rawName.toUpperCase().slice(0, 18),
     impactTag: 'Certificate',
+    skills: ['Verified Credential'],
     description:
-      'Credential details are shown in the certificate preview. This asset is included directly from the certificates folder.',
+      'Verified certificate loaded directly from the portfolio assets directory. Inspect the interactive preview to view full issuer details and credential validation.',
   };
   const isImage = /\.(png|jpe?g|webp|gif|avif|svg)$/i.test(fileName);
 

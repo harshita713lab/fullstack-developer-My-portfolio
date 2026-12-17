@@ -13,14 +13,14 @@ function ProjectCard({ project, isFullRowSpan = false, onOpenStory }: ProjectCar
   return (
     <article
       onClick={() => onOpenStory(project)}
-      className={`card-tone-a editorial-card rounded-2xl p-6 cursor-pointer flex flex-col justify-between ${
+      className={`card-tone-a editorial-card rounded-2xl p-5 sm:p-6 cursor-pointer flex flex-col justify-between min-w-0 ${
         isFullRowSpan ? 'md:col-span-2' : ''
       }`}
     >
       <div className={isFullRowSpan ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-center' : ''}>
-        <div className={isFullRowSpan ? 'lg:col-span-5' : ''}>
+        <div className={isFullRowSpan ? 'lg:col-span-5 min-w-0' : 'min-w-0'}>
           {/* Top Meta Row */}
-          <div className="flex items-center justify-between gap-2 mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <span className="font-mono-code text-[11px] px-2.5 py-1 rounded-md border border-sky-500/25 bg-sky-500/10 text-[var(--accent-cyan)]">
               {project.metaTag}
             </span>
@@ -51,7 +51,7 @@ function ProjectCard({ project, isFullRowSpan = false, onOpenStory }: ProjectCar
           </h3>
         </div>
 
-        <div className={isFullRowSpan ? 'lg:col-span-7' : ''}>
+        <div className={isFullRowSpan ? 'lg:col-span-7 min-w-0' : 'min-w-0'}>
           {/* Structured Problem / Build / Outcome */}
           <div className="space-y-2 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed mb-5">
             <p>
@@ -89,7 +89,7 @@ function ProjectCard({ project, isFullRowSpan = false, onOpenStory }: ProjectCar
       </div>
 
       {/* Card Footer */}
-      <div className="pt-3.5 border-t border-[var(--border-hairline)] flex items-center justify-between">
+      <div className="pt-3.5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={(e) => {
@@ -177,7 +177,7 @@ export function Projects() {
   };
 
   return (
-    <section id="projects" className="section-tone-b py-18 sm:py-22">
+    <section id="projects" className="section-tone-b py-16 sm:py-22">
       <ParticleCanvas variant="diamonds" />
 
       <div className="editorial-container relative z-10">
@@ -193,13 +193,13 @@ export function Projects() {
           </p>
         </div>
 
-        {/* Strictly 2 Projects Per Row */}
+        {/* 1+2 Showcase Cards Layout */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {projects.map((project, idx) => (
             <ProjectCard
               key={project.slug}
               project={project}
-              isFullRowSpan={projects.length % 2 === 1 && idx === projects.length - 1}
+              isFullRowSpan={projects.length % 2 === 1 && idx === 0}
               onOpenStory={setSelectedProject}
             />
           ))}

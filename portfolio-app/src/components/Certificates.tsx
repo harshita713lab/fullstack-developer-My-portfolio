@@ -5,19 +5,20 @@ import { ParticleCanvas } from './ParticleCanvas';
 
 export function Certificates() {
   const { certificates } = portfolioData;
-  const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [modalCert, setModalCert] = useState<Certificate | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    if (selectedCert && !dialog.open) {
+    if (modalCert && !dialog.open) {
       dialog.showModal();
-    } else if (!selectedCert && dialog.open) {
+    } else if (!modalCert && dialog.open) {
       dialog.close();
     }
-  }, [selectedCert]);
+  }, [modalCert]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -44,139 +45,258 @@ export function Certificates() {
 
   if (certificates.length === 0) return null;
 
+  const activeCert = certificates[activeIndex] ?? certificates[0];
+
+  const handlePrev = () => {
+    setActiveIndex((prev) => (prev === 0 ? certificates.length - 1 : prev - 1));
+  };
+
+  const handleNext = () => {
+    setActiveIndex((prev) => (prev === certificates.length - 1 ? 0 : prev + 1));
+  };
+
   const handleClose = () => {
     if (dialogRef.current) {
       dialogRef.current.returnValue = '';
     }
-    setSelectedCert(null);
+    setModalCert(null);
   };
 
   return (
-    <section id="certificates" className="section-tone-b py-18 sm:py-22">
+    <section id="certificates" className="section-tone-b py-16 sm:py-22">
       <ParticleCanvas variant="orbits" />
 
       <div className="editorial-container relative z-10">
         {/* Section Header */}
-        <div className="mb-10">
-          <p className="section-eyebrow-warm mb-3">05 // Verified Credentials</p>
-          <h2 className="section-heading text-3xl sm:text-4xl lg:text-[2.55rem] mb-4">
-            Software &amp; Engineering <span className="font-serif-editorial gradient-cool-warm">Certificates</span>
-          </h2>
-          <div className="heading-accent-bar mb-4" />
-          <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl">
-            Curated credentials demonstrating software engineering internships, NASA Space Apps participation, peer-reviewed research, and analytics mastery. Click any certificate to inspect it directly.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <p className="section-eyebrow-warm mb-3">05 // Verified Credentials</p>
+            <h2 className="section-heading text-3xl sm:text-4xl lg:text-[2.55rem] mb-4">
+              Interactive <span className="font-serif-editorial gradient-cool-warm">Certificate</span> Vault
+            </h2>
+            <div className="heading-accent-bar mb-4" />
+            <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl">
+              All {certificates.length} verified certificates loaded directly from assets. Select any credential to inspect the full certificate and skill breakdown side-by-side.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 self-start sm:self-end flex-shrink-0">
+            <span className="font-mono-code text-xs text-[var(--text-muted)] mr-1">
+              {String(activeIndex + 1).padStart(2, '0')} / {String(certificates.length).padStart(2, '0')}
+            </span>
+            <button
+              type="button"
+              onClick={handlePrev}
+              aria-label="Previous certificate"
+              className="btn-outline-editorial px-3 py-1.5 text-xs cursor-pointer"
+            >
+              ← Prev
+            </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label="Next certificate"
+              className="btn-outline-editorial px-3 py-1.5 text-xs cursor-pointer"
+            >
+              Next →
+            </button>
+          </div>
         </div>
 
-        {/* Every image and document in the certificates asset folder */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {certificates.map((cert) => (
-            <article
-              key={`${cert.credentialId}-${cert.title}`}
-              onClick={() => setSelectedCert(cert)}
-              className="card-tone-b editorial-card rounded-2xl p-5 cursor-pointer flex flex-col justify-between"
+        {/* Split-Screen Interactive Certificate Viewer */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* Left: Complete Credential Selector List (Every Asset Certificate + 2-3 Line Description) */}
+          <div className="lg:col-span-5 order-2 lg:order-1 min-w-0">
+            <div
+              role="listbox"
+              aria-label="Verified certificates"
+              className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-strong)] lg:max-h-[42rem] lg:overflow-y-auto lg:pr-2"
             >
-              <div>
-                <div className="relative h-48 rounded-xl overflow-hidden border border-[var(--border-hairline)] bg-[var(--surface-subtle)] mb-4">
-                  {cert.fileType === 'image' ? (
-                    <img
-                      src={cert.fileUrl}
-                      alt={cert.title}
-                      loading="lazy"
-                      className="w-full h-full object-contain transition-transform duration-500 hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-sky-500/10 via-indigo-500/5 to-amber-500/10">
-                      <div className="w-11 h-11 rounded-xl border border-amber-500/35 bg-amber-500/10 flex items-center justify-center text-[var(--accent-amber)] mb-2">
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                        </svg>
-                      </div>
-                      <span className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                        Verified PDF Credential
+              {certificates.map((cert, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <button
+                    key={`${cert.credentialId}-${cert.title}`}
+                    type="button"
+                    role="option"
+                    aria-selected={isActive}
+                    onClick={() => setActiveIndex(idx)}
+                    className={`w-full text-left py-4 px-3.5 transition-all cursor-pointer border-l-2 ${
+                      isActive
+                        ? 'border-l-[var(--accent-amber)] bg-[var(--surface-elevated)]'
+                        : 'border-l-transparent hover:bg-[var(--surface-subtle)] hover:border-l-[var(--accent-cyan)]'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                      <span
+                        className={`font-mono-code text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border ${
+                          isActive
+                            ? 'border-amber-500/40 bg-amber-500/15 text-[var(--accent-amber)] font-semibold'
+                            : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-muted)]'
+                        }`}
+                      >
+                        {cert.impactTag}
+                      </span>
+                      <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
+                        {cert.issueDate}
                       </span>
                     </div>
-                  )}
 
-                  <span className="absolute top-2.5 right-2.5 font-mono-code text-[10px] px-2 py-0.5 rounded-md bg-slate-950/75 text-white backdrop-blur-sm">
-                    {cert.issueDate}
-                  </span>
+                    <h3
+                      className={`font-display-sans text-sm sm:text-base font-bold leading-snug mb-1 ${
+                        isActive ? 'text-[var(--text-main)]' : 'text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {cert.title}
+                    </h3>
+
+                    <p className="font-mono-code text-[11px] text-[var(--accent-cyan)] mb-2">
+                      {cert.issuer}
+                    </p>
+
+                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed mb-2.5">
+                      {cert.description}
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {cert.skills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="font-mono-code text-[10px] px-2 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-tone-a)] text-[var(--text-muted)]"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right: Sticky Live Interactive Preview Stage */}
+          <div className="lg:col-span-7 order-1 lg:order-2 lg:sticky lg:top-24 min-w-0">
+            <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--card-tone-a)] p-4 sm:p-6 shadow-xl backdrop-blur-md">
+              {/* Stage Header */}
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 mb-4 border-b border-[var(--border-hairline)]">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span className="font-mono-code text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/12 text-[var(--accent-amber)] font-semibold">
+                      {activeCert.impactTag}
+                    </span>
+                    <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
+                      Issued {activeCert.issueDate}
+                    </span>
+                  </div>
+                  <h3 className="font-display-sans text-lg sm:text-xl font-bold text-[var(--text-main)] leading-snug">
+                    {activeCert.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
+                    {activeCert.issuer} · <span className="font-mono-code text-xs text-[var(--text-muted)]">ID: {activeCert.credentialId}</span>
+                  </p>
                 </div>
 
-                <span className="inline-block font-mono-code text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 text-[var(--accent-amber)] mb-2.5">
-                  {cert.impactTag}
-                </span>
-
-                <h3 className="font-display-sans text-base font-bold text-[var(--text-main)] mb-1 leading-snug">
-                  {cert.title}
-                </h3>
-                <p className="text-xs text-[var(--text-secondary)] mb-4">{cert.issuer}</p>
-                <p className="text-sm leading-relaxed text-[var(--text-secondary)] mb-4">
-                  {cert.description}
-                </p>
-              </div>
-
-              <div className="pt-3.5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono-code text-[11px] text-[var(--text-muted)] truncate max-w-[10.5rem]">
-                  ID: {cert.credentialId}
-                </span>
-
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
                   <button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedCert(cert);
-                    }}
-                    className="font-mono-code text-xs font-semibold text-[var(--accent-cyan)] hover:underline cursor-pointer"
+                    onClick={() => setModalCert(activeCert)}
+                    className="btn-hero-cool text-xs px-3.5 py-2 cursor-pointer"
                   >
-                    Preview
+                    Expand View ⤢
                   </button>
                   <a
-                    href={cert.fileUrl}
+                    href={activeCert.fileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="font-mono-code text-xs text-[var(--text-muted)] hover:text-[var(--accent-cyan)]"
+                    className="btn-outline-editorial text-xs px-3.5 py-2"
                   >
-                    Open ↗
+                    Open File ↗
                   </a>
                 </div>
               </div>
-            </article>
-          ))}
+
+              {/* Certificate Media Stage */}
+              <div
+                onClick={() => setModalCert(activeCert)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setModalCert(activeCert);
+                  }
+                }}
+                aria-label={`Inspect ${activeCert.title} in fullscreen`}
+                className="relative rounded-xl overflow-hidden border border-[var(--border-hairline)] bg-[var(--surface-subtle)] cursor-zoom-in group"
+              >
+                {activeCert.fileType === 'image' ? (
+                  <img
+                    src={activeCert.fileUrl}
+                    alt={activeCert.title}
+                    className="w-full h-[240px] sm:h-[340px] lg:h-[390px] object-contain mx-auto transition-transform duration-300 group-hover:scale-[1.015]"
+                  />
+                ) : (
+                  <iframe
+                    src={activeCert.fileUrl}
+                    title={activeCert.title}
+                    className="w-full h-[260px] sm:h-[360px] lg:h-[390px] border-0"
+                  />
+                )}
+              </div>
+
+              {/* Active Description & Skills Footer */}
+              <div className="mt-4 pt-4 border-t border-[var(--border-hairline)] space-y-3">
+                <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                  {activeCert.description}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                    Verified Skills:
+                  </span>
+                  {activeCert.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="font-mono-code text-[11px] px-2.5 py-0.5 rounded-full border border-sky-500/25 bg-sky-500/10 text-[var(--accent-cyan)]"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Certificate Preview Modal */}
+      {/* Fullscreen Certificate Preview Modal */}
       <dialog
         ref={dialogRef}
         aria-labelledby="certificate-dialog-title"
         onClose={handleClose}
         {...({ closedby: 'any' } as Record<string, string>)}
-        className="m-auto w-[min(94vw,56rem)] max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-tone-a)] p-0 text-[var(--text-main)] shadow-2xl"
+        className="m-auto w-[min(94vw,58rem)] max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-tone-a)] p-0 text-[var(--text-main)] shadow-2xl"
       >
-        {selectedCert && (
-          <div className="p-5 sm:p-7 space-y-4">
+        {modalCert && (
+          <div className="p-4 sm:p-7 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--border-hairline)]">
-              <div>
+              <div className="min-w-0">
                 <p className="font-mono-code text-[11px] uppercase tracking-wider text-[var(--accent-amber)] mb-1">
-                  {selectedCert.impactTag} · {selectedCert.issueDate}
+                  {modalCert.impactTag} · {modalCert.issueDate}
                 </p>
-                <h1 id="certificate-dialog-title" className="font-display-sans text-xl sm:text-2xl font-bold text-[var(--text-main)]">
-                  {selectedCert.title}
+                <h1 id="certificate-dialog-title" className="font-display-sans text-lg sm:text-2xl font-bold text-[var(--text-main)]">
+                  {modalCert.title}
                 </h1>
                 <p className="text-xs text-[var(--text-secondary)] mt-1">
-                  {selectedCert.issuer} · <span className="font-mono-code">ID: {selectedCert.credentialId}</span>
+                  {modalCert.issuer} · <span className="font-mono-code">ID: {modalCert.credentialId}</span>
                 </p>
-                <p className="text-sm leading-relaxed text-[var(--text-secondary)] mt-3 max-w-3xl">
-                  {selectedCert.description}
+                <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)] mt-2.5 max-w-3xl">
+                  {modalCert.description}
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-shrink-0">
                 <a
-                  href={selectedCert.fileUrl}
+                  href={modalCert.fileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-hero-cool text-xs px-3.5 py-2"
@@ -196,17 +316,17 @@ export function Certificates() {
             </div>
 
             <div className="rounded-xl overflow-hidden border border-[var(--border-hairline)] bg-[var(--surface-subtle)]">
-              {selectedCert.fileType === 'image' ? (
+              {modalCert.fileType === 'image' ? (
                 <img
-                  src={selectedCert.fileUrl}
-                  alt={selectedCert.title}
+                  src={modalCert.fileUrl}
+                  alt={modalCert.title}
                   className="w-full max-h-[68vh] object-contain mx-auto"
                 />
               ) : (
                 <iframe
-                  src={selectedCert.fileUrl}
-                  title={selectedCert.title}
-                  className="w-full h-[68vh] border-0"
+                  src={modalCert.fileUrl}
+                  title={modalCert.title}
+                  className="w-full h-[65vh] sm:h-[68vh] border-0"
                 />
               )}
             </div>

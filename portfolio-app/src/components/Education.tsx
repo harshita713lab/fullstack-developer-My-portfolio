@@ -6,7 +6,7 @@ export function Education() {
   if (education.length === 0) return null;
 
   return (
-    <section id="education" className="section-tone-a py-18 sm:py-22">
+    <section id="education" className="section-tone-a py-16 sm:py-22">
       <ParticleCanvas variant="hexagons" />
 
       <div className="editorial-container relative z-10">
@@ -18,19 +18,32 @@ export function Education() {
           <div className="heading-accent-bar" />
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-10">
           {education.map((edu) => (
-            <article key={edu.institution} className="card-tone-a editorial-card rounded-2xl p-6 sm:p-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                {/* Left Degree Details */}
-                <div className="lg:col-span-7">
-                  <div className="flex flex-wrap items-center gap-2.5 mb-4">
-                    <span className="font-mono-code text-[11px] px-2.5 py-1 rounded-md border border-sky-500/30 bg-sky-500/10 text-[var(--accent-cyan)]">
-                      Expected Graduation: {edu.expectedGraduation}
-                    </span>
-                    <span className="font-mono-code text-[11px] px-2.5 py-1 rounded-md border border-amber-500/35 bg-amber-500/10 text-[var(--accent-amber)] font-semibold">
-                      CGPA: {edu.cgpa}
-                    </span>
+            <article
+              key={edu.institution}
+              className="border-t border-b border-[var(--border-strong)] py-8 sm:py-10"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                {/* Left Degree & Metrics Column */}
+                <div className="lg:col-span-7 min-w-0">
+                  <div className="grid grid-cols-2 sm:inline-grid sm:grid-cols-2 gap-3 mb-6">
+                    <div className="px-4 py-3 rounded-xl border border-amber-500/30 bg-amber-500/10">
+                      <p className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                        Cumulative GPA
+                      </p>
+                      <p className="font-display-sans text-2xl font-extrabold text-[var(--accent-amber)]">
+                        {edu.cgpa}
+                      </p>
+                    </div>
+                    <div className="px-4 py-3 rounded-xl border border-sky-500/30 bg-sky-500/10">
+                      <p className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                        Graduation
+                      </p>
+                      <p className="font-display-sans text-2xl font-extrabold text-[var(--accent-cyan)]">
+                        {edu.expectedGraduation}
+                      </p>
+                    </div>
                   </div>
 
                   <h3 className="font-display-sans text-xl sm:text-2xl font-bold text-[var(--text-main)] mb-1">
@@ -39,34 +52,40 @@ export function Education() {
                   <p className="text-sm sm:text-base font-semibold text-[var(--accent-cyan)]">
                     {edu.institution}
                   </p>
-                  <p className="text-xs text-[var(--text-muted)] mb-5">{edu.affiliation}</p>
+                  <p className="font-mono-code text-xs text-[var(--text-muted)] mb-5">
+                    {edu.affiliation}
+                  </p>
 
-                  <ul className="space-y-2" role="list">
+                  <ul className="space-y-2.5 border-l-2 border-[var(--accent-emerald)] pl-4" role="list">
                     {edu.highlights.map((item, idx) => (
                       <li
                         key={idx}
-                        className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed"
+                        className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed"
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-emerald)] mt-2 flex-shrink-0" />
-                        <span>{item}</span>
+                        {item}
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                {/* Right Relevant Coursework */}
-                <div className="lg:col-span-5">
-                  <p className="font-mono-code text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-3">
+                {/* Right Core CS Coursework Matrix */}
+                <div className="lg:col-span-5 min-w-0">
+                  <p className="font-mono-code text-[11px] uppercase tracking-widest text-[var(--accent-cyan)] mb-4">
                     Core CS Coursework
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
-                    {edu.coursework.map((course) => (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                    {edu.coursework.map((course, idx) => (
                       <div
                         key={course}
-                        className="px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-xs font-medium text-[var(--text-secondary)] flex items-center gap-2"
+                        className="px-4 py-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-xs sm:text-sm font-medium text-[var(--text-main)] flex items-center justify-between gap-3"
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-cyan)] flex-shrink-0" />
-                        <span>{course}</span>
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-cyan)] flex-shrink-0" />
+                          <span className="truncate">{course}</span>
+                        </span>
+                        <span className="font-mono-code text-[10px] text-[var(--text-muted)] flex-shrink-0">
+                          0{idx + 1}
+                        </span>
                       </div>
                     ))}
                   </div>

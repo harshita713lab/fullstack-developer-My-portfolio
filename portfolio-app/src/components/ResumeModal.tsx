@@ -160,13 +160,23 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
 
           <div className="flex flex-wrap items-center gap-2">
             {profile.resumeUrl ? (
-              <a
-                href={profile.resumeUrl}
-                download="Harshita_Rathore_Resume.pdf"
-                className="btn-hero-cool text-xs px-4 py-2"
-              >
-                Download PDF ↓
-              </a>
+              <>
+                <a
+                  href={profile.resumeUrl}
+                  download="Harshita_Rathore_Resume.pdf"
+                  className="btn-hero-cool text-xs px-4 py-2"
+                >
+                  Download PDF ↓
+                </a>
+                <a
+                  href={profile.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-outline-editorial text-xs px-3.5 py-2"
+                >
+                  Open Tab ↗
+                </a>
+              </>
             ) : (
               <>
                 <button
@@ -203,7 +213,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
             <iframe
               src={profile.resumeUrl}
               title={`${profile.fullName} Resume PDF`}
-              className="w-full h-[72vh] border-0"
+              className="w-full h-[65vh] sm:h-[72vh] border-0"
             />
           </div>
         ) : (
